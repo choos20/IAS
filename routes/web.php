@@ -34,15 +34,18 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', function () { return view('dashboard'); })->name('dashboard');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    // User Management
-    Route::get('/users', [UserController::class, 'index'])->name('users.index');
-    Route::post('/users', [UserController::class, 'store'])->name('users.store');
+    // Admin-only routes
+    Route::middleware('admin')->group(function () {
+        // User Management
+        Route::get('/users', [UserController::class, 'index'])->name('users.index');
+        Route::post('/users', [UserController::class, 'store'])->name('users.store');
 
-    // Resources
-    Route::resource('events', EventController::class);
-    Route::resource('news', NewsController::class);
-    Route::resource('members', MemberController::class);
-    Route::resource('budget', BudgetController::class);
+        // Resources
+        Route::resource('events', EventController::class);
+        Route::resource('news', NewsController::class);
+        Route::resource('members', MemberController::class);
+        Route::resource('budget', BudgetController::class);
+    });
 });
 
 /*
