@@ -103,6 +103,10 @@ button:hover { background: linear-gradient(45deg, #0056a6, #e63b2e); }
         <label for="password_confirmation">Confirm Password</label>
         <input type="password" id="password_confirmation" name="password_confirmation" minlength="6" required>
 
+        <label for="admin_code">Admin Code (optional)</label>
+        <input type="text" id="admin_code" name="admin_code" value="{{ old('admin_code') }}" placeholder="Enter admin code">
+        @error('admin_code') <span class="small-error">{{ $message }}</span> @enderror
+
         <button type="submit">Sign up</button>
     </form>
 
