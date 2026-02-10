@@ -126,7 +126,7 @@ button:hover {
 
 <main class="container">
     <div class="logo">
-        <img src="../images/sklogo.png" alt="SK Logo">
+        <img src="{{ asset('images/sklogo.png') }}" alt="SK Logo">
     </div>
 
     <div class="logo-text">
@@ -149,7 +149,7 @@ button:hover {
         @enderror
 
         <div class="security-badge">
-            🔐 2FA Security Enabled
+            &#x1F512; 2FA Security Enabled
         </div>
 
         <button type="submit">Log in</button>
@@ -169,3 +169,4 @@ button:hover {
 
 </body>
 </html>
+
