@@ -34,17 +34,23 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', function () { return view('dashboard'); })->name('dashboard');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+    // Read-only access for normal users
+    Route::resource('events', EventController::class)->only(['index', 'show']);
+    Route::resource('news', NewsController::class)->only(['index', 'show']);
+    Route::resource('members', MemberController::class)->only(['index', 'show']);
+    Route::resource('budget', BudgetController::class)->only(['index', 'show']);
+
     // Admin-only routes
     Route::middleware('admin')->group(function () {
         // User Management
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
         Route::post('/users', [UserController::class, 'store'])->name('users.store');
 
-        // Resources
-        Route::resource('events', EventController::class);
-        Route::resource('news', NewsController::class);
-        Route::resource('members', MemberController::class);
-        Route::resource('budget', BudgetController::class);
+        // CRUD (create/update/delete) for admins
+        Route::resource('events', EventController::class)->except(['index', 'show']);
+        Route::resource('news', NewsController::class)->except(['index', 'show']);
+        Route::resource('members', MemberController::class)->except(['index', 'show']);
+        Route::resource('budget', BudgetController::class)->except(['index', 'show']);
     });
 });
 

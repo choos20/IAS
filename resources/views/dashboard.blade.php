@@ -22,11 +22,13 @@
   </div>
 
   <div class="list-group">
-    <a class="list-group-item list-group-item-action" href="{{ route('users.index') }}">Manage Users</a>
     <a class="list-group-item list-group-item-action" href="{{ route('events.index') }}">Events</a>
     <a class="list-group-item list-group-item-action" href="{{ route('news.index') }}">News</a>
     <a class="list-group-item list-group-item-action" href="{{ route('members.index') }}">Members</a>
     <a class="list-group-item list-group-item-action" href="{{ route('budget.index') }}">Budget</a>
+    @if (auth()->user() && auth()->user()->role === 'admin')
+      <a class="list-group-item list-group-item-action" href="{{ route('users.index') }}">Manage Users</a>
+    @endif
   </div>
 </div>
 </body>
