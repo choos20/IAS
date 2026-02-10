@@ -13,8 +13,10 @@
   @if ($errors->any())
     <div class="alert alert-danger">{{ $errors->first() }}</div>
   @endif
-  @if (app()->environment('local') && session('login_otp_code'))
-    <div class="alert alert-warning">Dev OTP: {{ session('login_otp_code') }}</div>
+  @if (session('login_otp_expires_at'))
+    <div class="alert alert-secondary" id="otp-timer" data-expires="{{ session('login_otp_expires_at') }}">
+      OTP expires in 03:00
+    </div>
   @endif
 
   <form method="POST" action="{{ route('verify.login.otp.submit') }}">
@@ -26,5 +28,27 @@
     <button class="btn btn-primary">Verify</button>
   </form>
 </div>
+<script>
+  (function () {
+    var timerEl = document.getElementById('otp-timer');
+    if (!timerEl) return;
+    var expiresAt = parseInt(timerEl.getAttribute('data-expires'), 10) * 1000;
+    function tick() {
+      var msLeft = expiresAt - Date.now();
+      if (msLeft <= 0) {
+        timerEl.textContent = 'OTP expired. Please login again.';
+        return;
+      }
+      var totalSeconds = Math.floor(msLeft / 1000);
+      var minutes = Math.floor(totalSeconds / 60);
+      var seconds = totalSeconds % 60;
+      var mm = String(minutes).padStart(2, '0');
+      var ss = String(seconds).padStart(2, '0');
+      timerEl.textContent = 'OTP expires in ' + mm + ':' + ss;
+      setTimeout(tick, 1000);
+    }
+    tick();
+  })();
+</script>
 </body>
 </html>

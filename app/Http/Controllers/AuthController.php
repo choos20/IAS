@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 
 class AuthController extends Controller
 {
@@ -25,11 +26,17 @@ class AuthController extends Controller
 
         if ($user && Hash::check($credentials['password'], $user->password)) {
             $otp = (string) random_int(100000, 999999);
+            $expiresAt = now()->addMinutes(3)->timestamp;
             $request->session()->put([
                 'login_otp_user_id' => $user->id,
                 'login_otp_code' => $otp,
-                'login_otp_expires_at' => now()->addMinutes(5)->timestamp,
+                'login_otp_expires_at' => $expiresAt,
             ]);
+
+            Mail::raw("Your SK CONNECT login OTP is: {$otp}. It expires in 3 minutes.", function ($message) use ($user) {
+                $message->to($user->email)
+                    ->subject('Your SK CONNECT Login OTP');
+            });
 
             return redirect()->route('verify.login.otp');
         }
