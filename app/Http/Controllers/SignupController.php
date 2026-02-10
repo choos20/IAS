@@ -22,8 +22,6 @@ class SignupController extends Controller
         ]);
 
         $validated['password'] = Hash::make($validated['password']);
-        $validated['role'] = 'user';
-
         User::create($validated);
 
         return redirect('/')->with('success', 'Account created successfully! Please login.');

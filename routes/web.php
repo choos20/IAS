@@ -6,7 +6,7 @@ use App\Http\Controllers\UserController;
 // Authentication
 Route::get('/', function () { return view('home'); })->name('login'); // Login Page
 Route::get('/signup', function () { return view('signup'); })->name('register');
-Route::post('/signup', [SignupController::class, 'store'])->name('register');
+Route::post('/signup', [SignupController::class, 'store'])->name('register.store');
 Route::get('/forgot-password', function () { return view('forgot'); })->name('forgot');
 
 Route::post('/login', [AuthController::class, 'login']);

@@ -70,86 +70,43 @@ button:hover { background: linear-gradient(45deg, #0056a6, #e63b2e); }
         <span class="sk">SK</span> <span class="connect">CONNECT</span>
     </div>
 
+    @if (session('success'))
+        <div class="success">{{ session('success') }}</div>
+    @endif
+
     @if ($errors->any())
         <div class="error">
             @foreach ($errors->all() as $error)
-                <p>✗ {{ $error }}</p>
+                <p>&#x2717; {{ $error }}</p>
             @endforeach
         </div>
     @endif
 
-    <form method="POST" action="{{ route('register') }}" novalidate>
+    <form method="POST" action="{{ route('register.store') }}" novalidate>
         @csrf
-        
         <label for="fullname">Full Name</label>
-        <input type="text" id="fullname" name="fullname" required value="{{ old('fullname') }}" />
+        <input type="text" id="fullname" name="fullname" required value="{{ old('fullname') }}">
         @error('fullname') <span class="small-error">{{ $message }}</span> @enderror
 
         <label for="username">Username</label>
-        <input type="text" id="username" name="username" minlength="3" required value="{{ old('username') }}" />
+        <input type="text" id="username" name="username" minlength="3" required value="{{ old('username') }}">
         @error('username') <span class="small-error">{{ $message }}</span> @enderror
 
         <label for="email">Email</label>
-        <input type="email" id="email" name="email" required value="{{ old('email') }}" />
+        <input type="email" id="email" name="email" required value="{{ old('email') }}">
         @error('email') <span class="small-error">{{ $message }}</span> @enderror
 
         <label for="password">Password</label>
-        <input type="password" id="password" name="password" minlength="6" required />
+        <input type="password" id="password" name="password" minlength="6" required>
         @error('password') <span class="small-error">{{ $message }}</span> @enderror
 
         <label for="password_confirmation">Confirm Password</label>
-        <input type="password" id="password_confirmation" name="password_confirmation" minlength="6" required />
+        <input type="password" id="password_confirmation" name="password_confirmation" minlength="6" required>
 
         <button type="submit">Sign up</button>
     </form>
 
     <button class="back-button" onclick="window.location.href='{{ route('login') }}'">Back to Login</button>
-</div>
-</body>
-</html>
-
-button:hover { background: linear-gradient(45deg, #0056a6, #e63b2e); }
-.back-button { margin-top: 12px; background-color: #aaa; padding: 12px 0; font-weight: 700; border-radius: 10px; cursor: pointer; border: none; width: 100%; }
-.back-button:hover { background-color: #888; }
-.error { background-color: #f8d7da; color: #842029; border: 1.5px solid #f5c2c7; padding: 15px 20px; border-radius: 10px; margin-top: 20px; font-weight: 600; }
-.success { background-color: #d1e7dd; color: #0f5132; border: 1.5px solid #badbcc; padding: 15px 20px; border-radius: 10px; margin-top: 20px; font-weight: 600; }
-</style>
-</head>
-<body>
-<div class="container">
-    <div class="logo">
-        <img src="{{ asset('images/sklogo.png') }}" alt="SK Logo">
-    </div>
-    <div class="logo-text">
-        <span class="sk">SK</span> <span class="connect">CONNECT</span>
-    </div>
-
-    <form method="post" novalidate>
-        <label for="fullname">Full Name</label>
-        <input type="text" id="fullname" name="fullname" required value="<?= htmlspecialchars($fullname ?? '') ?>" />
-
-        <label for="username">Username</label>
-        <input type="text" id="username" name="username" minlength="3" required value="<?= htmlspecialchars($username ?? '') ?>" />
-
-        <label for="email">Email</label>
-        <input type="email" id="email" name="email" required value="<?= htmlspecialchars($email ?? '') ?>" />
-
-        <label for="password">Password</label>
-        <input type="password" id="password" name="password" minlength="6" required />
-
-        <label for="admin_code">Admin Code (optional)</label>
-        <input type="text" id="admin_code" name="admin_code" placeholder="Enter admin code" />
-
-        <button type="submit">Sign up</button>
-    </form>
-
-    <button class="back-button" onclick="window.location.href='{{ route('login') }}'">Back to Login</button>
-
-    <?php if ($error): ?>
-        <p class="error"><?= htmlspecialchars($error) ?></p>
-    <?php elseif ($success): ?>
-        <p class="success"><?= $success ?></p>
-    <?php endif; ?>
 </div>
 </body>
 </html>
