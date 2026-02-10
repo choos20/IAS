@@ -177,7 +177,8 @@ $updateAttempt->execute();
   <div class="container">
     <h2>Forgot Password</h2>
     <?php if($message) echo "<p>$message</p>"; ?>
-    <form method="post">
+    <form method="post" action="{{ route('forgot') }}">
+      @csrf
       <label>Email:</label>
       <input type="email" name="email" required>
       <button type="submit">Send OTP</button>

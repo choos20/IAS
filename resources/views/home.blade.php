@@ -1,43 +1,4 @@
-<?php
-session_start();
-require __DIR__ . '/../includes/db.php';      // Database connection
-// Do NOT require auth.php on the login page — it redirects unauthenticated users.
-
-$error = '';
-
-// If user is already logged in, redirect to dashboard
-if (isset($_SESSION['user_id'])) {
-    header("Location: dashboard.php");
-    exit;
-}
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $user = trim($_POST['user'] ?? '');
-    $password = $_POST['password'] ?? '';
-
-    // Fetch user info including role
-    $stmt = $conn->prepare("SELECT id, username, email, password, role FROM users WHERE username = ? OR email = ?");
-    $stmt->bind_param("ss", $user, $user);
-    $stmt->execute();
-    $result = $stmt->get_result();
-
-    if ($row = $result->fetch_assoc()) {
-        if (password_verify($password, $row['password'])) {
-            // Login successful, regenerate session
-            session_regenerate_id(true);
-            $_SESSION['user_id'] = $row['id'];
-            $_SESSION['username'] = $row['username'];
-            $_SESSION['email'] = $row['email'];
-            $_SESSION['role'] = $row['role']; // store role
-
-            header("Location: dashboard.php");
-            exit;
-        }
-    }
-
-    $error = "Invalid username/email or password.";
-}
-?>
+{{-- Laravel Blade - Login Page --}}
 
 <!DOCTYPE html>
 <html lang="en">
@@ -123,6 +84,26 @@ button:hover {
     font-weight: 600;
 }
 
+.security-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: #e3f2fd;
+    border: 1.5px solid #0056a6;
+    color: #0056a6;
+    padding: 10px 15px;
+    border-radius: 8px;
+    margin: 20px 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.security-badge svg {
+    width: 16px;
+    height: 16px;
+}
+
 .links {
     margin-top: 30px;
     font-size: 0.95rem;
@@ -152,23 +133,37 @@ button:hover {
         <span class="sk">SK</span> <span class="connect">CONNECT</span>
     </div>
 
-    <form method="post" novalidate>
+    <form method="POST" action="{{ route('login') }}" novalidate>
+        @csrf
+        
         <label for="user">Username or Email</label>
-        <input type="text" id="user" name="user" required value="<?= htmlspecialchars($_POST['user'] ?? '') ?>">
+        <input type="text" id="user" name="user" required value="{{ old('user') }}">
+        @error('user')
+            <span class="error">{{ $message }}</span>
+        @enderror
 
         <label for="password">Password</label>
         <input type="password" id="password" name="password" required>
+        @error('password')
+            <span class="error">{{ $message }}</span>
+        @enderror
+
+        <div class="security-badge">
+            🔐 2FA Security Enabled
+        </div>
 
         <button type="submit">Log in</button>
 
-        <?php if (!empty($error)): ?>
-            <p class="error"><?= htmlspecialchars($error) ?></p>
-        <?php endif; ?>
+        @if ($errors->any())
+            <div class="error">
+                {{ $errors->first() }}
+            </div>
+        @endif
     </form>
 
     <div class="links">
-        <p>Forgot password? <a href="forgot.php">Reset here</a></p>
-        <p>Don't have an account? <a href="signup.php">Sign up</a></p>
+        <p>Forgot password? <a href="{{ route('forgot') }}">Reset here</a></p>
+        <p>Don't have an account? <a href="{{ route('register') }}">Sign up</a></p>
     </div>
 </main>
 

@@ -7,7 +7,7 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
-// ✅ If you don’t have created_at column, remove it from the query
+// ✅ If you don't have created_at column, remove it from the query
 $result = $conn->query("SELECT id, fullname, username, email, created_at FROM users ORDER BY id DESC");
 ?>
 <!DOCTYPE html>

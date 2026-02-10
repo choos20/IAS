@@ -1,0 +1,82 @@
+# 🔐 2FA OTP - Quick Start Guide
+
+## 1️⃣ Run Database Setup
+Visit this URL in your browser:
+```
+http://localhost/IM101_A_FINAL_PROJECT_NAPINAS/2fa_setup.php
+```
+Click "Create login_otp Table" button to set up the database table.
+
+## 2️⃣ Configure Email (IMPORTANT!)
+Edit this file: `includes/otp_helper.php`
+
+Find these lines (around line 11-13):
+```php
+$mail->Username   = 'napinasritchiebob@gmail.com'; // ← Change this
+$mail->Password   = 'ihxcyprwymolfuqt'; // ← Change this
+```
+
+### Get Your Gmail App Password:
+1. Go to https://myaccount.google.com
+2. Click "Security" in the left sidebar
+3. Enable "2-Step Verification" (if not enabled)
+4. Go to "App passwords"
+5. Select "Mail" and "Windows Computer"
+6. Copy the 16-character password Google generates
+7. Paste it as your `$mail->Password`
+
+### Also Update:
+```php
+$mail->setFrom('your-email@gmail.com', 'SK CONNECT - Security'); // Line 20
+$mail->addAddress($email, $fullname); // This is OK, it's dynamic
+```
+
+## 3️⃣ Test the 2FA System
+1. Go to login page: `ALL_PHP/index.php`
+2. Enter your username/email and password
+3. Check your email for the OTP code
+4. Enter the 6-digit code on the next page
+5. You should be logged in!
+
+## ✨ Features
+- ✅ 6-digit OTP code sent via email
+- ✅ 5-minute expiration
+- ✅ "Resend OTP" button
+- ✅ Countdown timer
+- ✅ Secure one-time use
+- ✅ Login activity logged
+
+## 🆘 Troubleshooting
+
+### OTP Not Sending?
+- Check your Gmail credentials
+- Ensure 2-Step Verification is enabled
+- Check that **App Password** is used (not your regular password)
+- Check error logs in your PHP error_log file
+
+### Still Not Working?
+1. Make sure you're using an **App Password** (16 characters)
+2. On Gmail, allow "Less secure apps" (if using regular password)
+3. Check your email spam folder
+4. Restart your web server
+
+## 📁 Files Created
+- `/includes/otp_helper.php` - OTP functions and email sending
+- `/ALL_PHP/verify_login_otp.php` - OTP verification page
+- `/sql/login_otp.sql` - Database table schema
+- `/2fa_setup.php` - Setup wizard
+- `/2FA_SETUP_GUIDE.md` - Detailed documentation
+
+## 📝 Database Table
+The `login_otp` table stores:
+- `user_id` - Who is logging in
+- `email` - Where to send the OTP
+- `otp` - The 6-digit code
+- `expires_at` - When the code expires (5 minutes)
+- `used` - Whether it's been used already
+
+---
+
+**Status:** ✅ Implementation Complete
+**Ready for:** Production Use
+**Last Updated:** February 10, 2026
