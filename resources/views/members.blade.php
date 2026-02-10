@@ -21,29 +21,31 @@
     <div class="alert alert-danger">{{ $errors->first() }}</div>
   @endif
 
-  <div class="card mb-4">
-    <div class="card-header">Add Member</div>
-    <div class="card-body">
-      <form method="POST" action="{{ route('members.store') }}">
-        @csrf
-        <div class="row g-3">
-          <div class="col-md-6">
-            <input type="text" name="first_name" class="form-control" placeholder="First name" value="{{ old('first_name') }}">
+  @if (auth()->user() && auth()->user()->role === 'admin')
+    <div class="card mb-4">
+      <div class="card-header">Add Member</div>
+      <div class="card-body">
+        <form method="POST" action="{{ route('members.store') }}">
+          @csrf
+          <div class="row g-3">
+            <div class="col-md-6">
+              <input type="text" name="first_name" class="form-control" placeholder="First name" value="{{ old('first_name') }}">
+            </div>
+            <div class="col-md-6">
+              <input type="text" name="last_name" class="form-control" placeholder="Last name" value="{{ old('last_name') }}">
+            </div>
+            <div class="col-md-6">
+              <input type="text" name="position" class="form-control" placeholder="Position" value="{{ old('position') }}">
+            </div>
+            <div class="col-md-6">
+              <input type="text" name="photo" class="form-control" placeholder="Photo URL (optional)" value="{{ old('photo') }}">
+            </div>
           </div>
-          <div class="col-md-6">
-            <input type="text" name="last_name" class="form-control" placeholder="Last name" value="{{ old('last_name') }}">
-          </div>
-          <div class="col-md-6">
-            <input type="text" name="position" class="form-control" placeholder="Position" value="{{ old('position') }}">
-          </div>
-          <div class="col-md-6">
-            <input type="text" name="photo" class="form-control" placeholder="Photo URL (optional)" value="{{ old('photo') }}">
-          </div>
-        </div>
-        <button class="btn btn-primary mt-3">Save</button>
-      </form>
+          <button class="btn btn-primary mt-3">Save</button>
+        </form>
+      </div>
     </div>
-  </div>
+  @endif
 
   <table class="table table-striped">
     <thead>
@@ -61,12 +63,14 @@
           <td>{{ $member->position }}</td>
           <td>{{ $member->photo }}</td>
           <td class="text-nowrap">
-            <a class="btn btn-sm btn-outline-primary" href="{{ route('members.edit', $member) }}">Edit</a>
-            <form method="POST" action="{{ route('members.destroy', $member) }}" class="d-inline">
-              @csrf
-              @method('DELETE')
-              <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this member?')">Delete</button>
-            </form>
+            @if (auth()->user() && auth()->user()->role === 'admin')
+              <a class="btn btn-sm btn-outline-primary" href="{{ route('members.edit', $member) }}">Edit</a>
+              <form method="POST" action="{{ route('members.destroy', $member) }}" class="d-inline">
+                @csrf
+                @method('DELETE')
+                <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this member?')">Delete</button>
+              </form>
+            @endif
           </td>
         </tr>
       @empty

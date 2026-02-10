@@ -21,29 +21,31 @@
     <div class="alert alert-danger">{{ $errors->first() }}</div>
   @endif
 
-  <div class="card mb-4">
-    <div class="card-header">Add Event</div>
-    <div class="card-body">
-      <form method="POST" action="{{ route('events.store') }}">
-        @csrf
-        <div class="row g-3">
-          <div class="col-md-6">
-            <input type="text" name="title" class="form-control" placeholder="Title" required value="{{ old('title') }}">
+  @if (auth()->user() && auth()->user()->role === 'admin')
+    <div class="card mb-4">
+      <div class="card-header">Add Event</div>
+      <div class="card-body">
+        <form method="POST" action="{{ route('events.store') }}">
+          @csrf
+          <div class="row g-3">
+            <div class="col-md-6">
+              <input type="text" name="title" class="form-control" placeholder="Title" required value="{{ old('title') }}">
+            </div>
+            <div class="col-md-6">
+              <input type="date" name="event_date" class="form-control" required value="{{ old('event_date') }}">
+            </div>
+            <div class="col-12">
+              <textarea name="description" class="form-control" rows="3" placeholder="Description" required>{{ old('description') }}</textarea>
+            </div>
+            <div class="col-12">
+              <input type="text" name="image_path" class="form-control" placeholder="Image path (optional)" value="{{ old('image_path') }}">
+            </div>
           </div>
-          <div class="col-md-6">
-            <input type="date" name="event_date" class="form-control" required value="{{ old('event_date') }}">
-          </div>
-          <div class="col-12">
-            <textarea name="description" class="form-control" rows="3" placeholder="Description" required>{{ old('description') }}</textarea>
-          </div>
-          <div class="col-12">
-            <input type="text" name="image_path" class="form-control" placeholder="Image path (optional)" value="{{ old('image_path') }}">
-          </div>
-        </div>
-        <button class="btn btn-primary mt-3">Save</button>
-      </form>
+          <button class="btn btn-primary mt-3">Save</button>
+        </form>
+      </div>
     </div>
-  </div>
+  @endif
 
   <table class="table table-striped">
     <thead>
@@ -63,12 +65,14 @@
           <td>{{ $event->description }}</td>
           <td>{{ $event->image_path }}</td>
           <td class="text-nowrap">
-            <a class="btn btn-sm btn-outline-primary" href="{{ route('events.edit', $event) }}">Edit</a>
-            <form method="POST" action="{{ route('events.destroy', $event) }}" class="d-inline">
-              @csrf
-              @method('DELETE')
-              <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this event?')">Delete</button>
-            </form>
+            @if (auth()->user() && auth()->user()->role === 'admin')
+              <a class="btn btn-sm btn-outline-primary" href="{{ route('events.edit', $event) }}">Edit</a>
+              <form method="POST" action="{{ route('events.destroy', $event) }}" class="d-inline">
+                @csrf
+                @method('DELETE')
+                <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this event?')">Delete</button>
+              </form>
+            @endif
           </td>
         </tr>
       @empty

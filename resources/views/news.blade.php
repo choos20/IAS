@@ -21,21 +21,23 @@
     <div class="alert alert-danger">{{ $errors->first() }}</div>
   @endif
 
-  <div class="card mb-4">
-    <div class="card-header">Post News</div>
-    <div class="card-body">
-      <form method="POST" action="{{ route('news.store') }}">
-        @csrf
-        <div class="mb-3">
-          <input type="text" name="title" class="form-control" placeholder="Title" required value="{{ old('title') }}">
-        </div>
-        <div class="mb-3">
-          <textarea name="content" class="form-control" rows="4" placeholder="Content" required>{{ old('content') }}</textarea>
-        </div>
-        <button class="btn btn-primary">Publish</button>
-      </form>
+  @if (auth()->user() && auth()->user()->role === 'admin')
+    <div class="card mb-4">
+      <div class="card-header">Post News</div>
+      <div class="card-body">
+        <form method="POST" action="{{ route('news.store') }}">
+          @csrf
+          <div class="mb-3">
+            <input type="text" name="title" class="form-control" placeholder="Title" required value="{{ old('title') }}">
+          </div>
+          <div class="mb-3">
+            <textarea name="content" class="form-control" rows="4" placeholder="Content" required>{{ old('content') }}</textarea>
+          </div>
+          <button class="btn btn-primary">Publish</button>
+        </form>
+      </div>
     </div>
-  </div>
+  @endif
 
   <table class="table table-striped">
     <thead>
@@ -53,12 +55,14 @@
           <td>{{ $item->date_posted }}</td>
           <td>{{ $item->content }}</td>
           <td class="text-nowrap">
-            <a class="btn btn-sm btn-outline-primary" href="{{ route('news.edit', $item) }}">Edit</a>
-            <form method="POST" action="{{ route('news.destroy', $item) }}" class="d-inline">
-              @csrf
-              @method('DELETE')
-              <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this news item?')">Delete</button>
-            </form>
+            @if (auth()->user() && auth()->user()->role === 'admin')
+              <a class="btn btn-sm btn-outline-primary" href="{{ route('news.edit', $item) }}">Edit</a>
+              <form method="POST" action="{{ route('news.destroy', $item) }}" class="d-inline">
+                @csrf
+                @method('DELETE')
+                <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this news item?')">Delete</button>
+              </form>
+            @endif
           </td>
         </tr>
       @empty

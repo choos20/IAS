@@ -21,39 +21,41 @@
     <div class="alert alert-danger">{{ $errors->first() }}</div>
   @endif
 
-  <div class="card mb-4">
-    <div class="card-header">Add Budget Entry</div>
-    <div class="card-body">
-      <form method="POST" action="{{ route('budget.store') }}">
-        @csrf
-        <div class="row g-3">
-          <div class="col-md-3">
-            <select name="type" class="form-select" required>
-              <option value="">Type</option>
-              <option value="Income" @selected(old('type') === 'Income')>Income</option>
-              <option value="Expense" @selected(old('type') === 'Expense')>Expense</option>
-            </select>
+  @if (auth()->user() && auth()->user()->role === 'admin')
+    <div class="card mb-4">
+      <div class="card-header">Add Budget Entry</div>
+      <div class="card-body">
+        <form method="POST" action="{{ route('budget.store') }}">
+          @csrf
+          <div class="row g-3">
+            <div class="col-md-3">
+              <select name="type" class="form-select" required>
+                <option value="">Type</option>
+                <option value="Income" @selected(old('type') === 'Income')>Income</option>
+                <option value="Expense" @selected(old('type') === 'Expense')>Expense</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <input type="text" name="category" class="form-control" placeholder="Category" value="{{ old('category') }}">
+            </div>
+            <div class="col-md-2">
+              <input type="number" step="0.01" name="amount" class="form-control" placeholder="Amount" required value="{{ old('amount') }}">
+            </div>
+            <div class="col-md-4">
+              <input type="date" name="date" class="form-control" required value="{{ old('date') }}">
+            </div>
+            <div class="col-12">
+              <textarea name="description" class="form-control" rows="2" placeholder="Description">{{ old('description') }}</textarea>
+            </div>
+            <div class="col-12">
+              <input type="text" name="receipt_path" class="form-control" placeholder="Receipt path (optional)" value="{{ old('receipt_path') }}">
+            </div>
           </div>
-          <div class="col-md-3">
-            <input type="text" name="category" class="form-control" placeholder="Category" value="{{ old('category') }}">
-          </div>
-          <div class="col-md-2">
-            <input type="number" step="0.01" name="amount" class="form-control" placeholder="Amount" required value="{{ old('amount') }}">
-          </div>
-          <div class="col-md-4">
-            <input type="date" name="date" class="form-control" required value="{{ old('date') }}">
-          </div>
-          <div class="col-12">
-            <textarea name="description" class="form-control" rows="2" placeholder="Description">{{ old('description') }}</textarea>
-          </div>
-          <div class="col-12">
-            <input type="text" name="receipt_path" class="form-control" placeholder="Receipt path (optional)" value="{{ old('receipt_path') }}">
-          </div>
-        </div>
-        <button class="btn btn-primary mt-3">Save</button>
-      </form>
+          <button class="btn btn-primary mt-3">Save</button>
+        </form>
+      </div>
     </div>
-  </div>
+  @endif
 
   <table class="table table-striped">
     <thead>
@@ -75,11 +77,13 @@
           <td>{{ $item->date }}</td>
           <td>{{ $item->description }}</td>
           <td class="text-nowrap">
-            <form method="POST" action="{{ route('budget.destroy', $item) }}" class="d-inline">
-              @csrf
-              @method('DELETE')
-              <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this entry?')">Delete</button>
-            </form>
+            @if (auth()->user() && auth()->user()->role === 'admin')
+              <form method="POST" action="{{ route('budget.destroy', $item) }}" class="d-inline">
+                @csrf
+                @method('DELETE')
+                <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this entry?')">Delete</button>
+              </form>
+            @endif
           </td>
         </tr>
       @empty
