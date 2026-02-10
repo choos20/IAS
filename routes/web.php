@@ -29,7 +29,7 @@ Route::post('/forgot-password', function () {
 | Protected Routes (Auth Required)
 |--------------------------------------------------------------------------
 */
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'no-cache'])->group(function () {
     
     Route::get('/dashboard', function () { return view('dashboard'); })->name('dashboard');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
