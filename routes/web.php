@@ -19,7 +19,7 @@ Route::get('/signup', function () { return view('signup'); })->name('register');
 Route::get('/forgot-password', function () { return view('forgot'); })->name('forgot');
 
 Route::post('/signup', [SignupController::class, 'store'])->name('register.store');
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
 Route::post('/forgot-password', function () {
     return redirect()->route('forgot')->withErrors(['email' => 'Password reset not configured.']);
 })->name('forgot.submit');

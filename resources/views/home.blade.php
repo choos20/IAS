@@ -133,7 +133,7 @@ button:hover {
         <span class="sk">SK</span> <span class="connect">CONNECT</span>
     </div>
 
-    <form method="POST" action="{{ route('login') }}" novalidate>
+    <form method="POST" action="{{ route('login.submit') }}" novalidate>
         @csrf
         
         <label for="user">Username or Email</label>
