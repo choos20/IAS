@@ -13,6 +13,9 @@
   @if ($errors->any())
     <div class="alert alert-danger">{{ $errors->first() }}</div>
   @endif
+  @if (app()->environment('local') && session('login_otp_code'))
+    <div class="alert alert-warning">Dev OTP: {{ session('login_otp_code') }}</div>
+  @endif
 
   <form method="POST" action="{{ route('verify.login.otp.submit') }}">
     @csrf

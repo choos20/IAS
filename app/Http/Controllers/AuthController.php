@@ -24,11 +24,56 @@ class AuthController extends Controller
             ->first();
 
         if ($user && Hash::check($credentials['password'], $user->password)) {
-            Auth::login($user, true);
-            return redirect('/dashboard');
+            $otp = (string) random_int(100000, 999999);
+            $request->session()->put([
+                'login_otp_user_id' => $user->id,
+                'login_otp_code' => $otp,
+                'login_otp_expires_at' => now()->addMinutes(5)->timestamp,
+            ]);
+
+            return redirect()->route('verify.login.otp');
         }
 
         return back()->withErrors(['user' => 'Invalid username/email or password.'])->onlyInput('user');
+    }
+
+    public function showLoginOtp(Request $request)
+    {
+        if (!$request->session()->has('login_otp_user_id')) {
+            return redirect()->route('login')->withErrors(['user' => 'Please login first.']);
+        }
+
+        return view('verify_login_otp');
+    }
+
+    public function verifyLoginOtp(Request $request)
+    {
+        $request->validate([
+            'otp' => 'required|string',
+        ]);
+
+        $userId = $request->session()->get('login_otp_user_id');
+        $otp = $request->session()->get('login_otp_code');
+        $expiresAt = (int) $request->session()->get('login_otp_expires_at', 0);
+
+        if (!$userId || !$otp || time() > $expiresAt) {
+            $request->session()->forget(['login_otp_user_id', 'login_otp_code', 'login_otp_expires_at']);
+            return redirect()->route('login')->withErrors(['user' => 'OTP expired. Please login again.']);
+        }
+
+        if ($request->input('otp') !== $otp) {
+            return back()->withErrors(['otp' => 'Invalid OTP.']);
+        }
+
+        $user = User::find($userId);
+        if (!$user) {
+            $request->session()->forget(['login_otp_user_id', 'login_otp_code', 'login_otp_expires_at']);
+            return redirect()->route('login')->withErrors(['user' => 'Account not found.']);
+        }
+
+        $request->session()->forget(['login_otp_user_id', 'login_otp_code', 'login_otp_expires_at']);
+        Auth::login($user, true);
+        return redirect('/dashboard');
     }
 
     public function logout(Request $request)

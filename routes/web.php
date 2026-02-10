@@ -60,7 +60,5 @@ Route::post('/reset-password', function () {
     return redirect()->route('reset.password')->withErrors(['password' => 'Password reset not configured.']);
 })->name('reset.password.submit');
 
-Route::get('/verify-login-otp', function () { return view('verify_login_otp'); })->name('verify.login.otp');
-Route::post('/verify-login-otp', function () {
-    return redirect()->route('verify.login.otp')->withErrors(['otp' => 'Login OTP not configured.']);
-})->name('verify.login.otp.submit');
+Route::get('/verify-login-otp', [AuthController::class, 'showLoginOtp'])->name('verify.login.otp');
+Route::post('/verify-login-otp', [AuthController::class, 'verifyLoginOtp'])->name('verify.login.otp.submit');
