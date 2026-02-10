@@ -1,0 +1,55 @@
+
+
+dashboard.php
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+images - store pictures like logo 
+
+includes_folder
+This folder is used to store reusable PHP files, such as:
+database connection (db.php)
+navigation bar (nav.php)
+session checker (auth.php)
+footer (footer.php)
+configuration files (config.php)
+functions (functions.php)
+
+db.php
+<!--"localhost" The server where the database is hosted
+"root"	MySQL username. 
+""	MySQL password. 
+"napinas_db"	name of the_db -- !>
+
+nav.php
+<!--nav.php ensures that every page
+ of your website has the same header
+  and menu items-->
+
+vendor - The vendor/ folder is automatically created by Composer, which is PHP’s dependency manager.
+It stores:
+all libraries/packages you install using Composer
+
+composer.json-The composer.json file defines the dependencies and settings for your PHP project.
+
+composer.lock-The composer.lock file records the exact versions of every installed package.
+
+✔️ Quick analogy (easy explanation)
+Composer item	Like in real life
+composer.json	Your shopping list (what you want)
+composer.lock	Receipt showing exact items you bought
+vendor folder	The bags with groceries you brought home

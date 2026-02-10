@@ -15,11 +15,16 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        // Seed IM101 data
+        $this->call([
+            UsersTableSeeder::class,
+            EventsTableSeeder::class,
+            NewsTableSeeder::class,
+            MembersTableSeeder::class,
+            BudgetTableSeeder::class,
+            OtpAttemptsTableSeeder::class,
+            PasswordOtpTableSeeder::class,
+            AdminLogTableSeeder::class,
         ]);
     }
 }
