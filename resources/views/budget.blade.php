@@ -1,139 +1,94 @@
-<?php
-include __DIR__ . '/../includes/db.php';
-include __DIR__ . '/../includes/auth.php';
-
-requireLogin(); // all logged-in users can view
-
-// Admin-only: Handle Add Budget Entry
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_budget']) && isAdmin()) {
-    $type = $_POST['type'];
-    $category = $_POST['category'] ?? '';
-    $amount = $_POST['amount'];
-    $date = $_POST['date'];
-    $description = $_POST['description'] ?? '';
-    $receipt = $_FILES['receipt'] ?? null;
-
-    // Upload receipt if exists
-    $receiptName = null;
-    if ($receipt && $receipt['error'] === UPLOAD_ERR_OK) {
-        $uploadDir = __DIR__ . '/../uploads/budget_receipts/';
-        if (!is_dir($uploadDir)) mkdir($uploadDir, 0777, true);
-        $receiptName = time() . '_' . preg_replace('/[^A-Za-z0-9_.-]/', '_', basename($receipt['name']));
-        move_uploaded_file($receipt['tmp_name'], $uploadDir . $receiptName);
-    }
-
-    // Insert into DB
-    $insertSql = "INSERT INTO budget (type, category, amount, date, description, receipt_path) VALUES (?, ?, ?, ?, ?, ?)";
-    if ($stmt = $conn->prepare($insertSql)) {
-        $amountParam = (float)$amount;
-        $stmt->bind_param("ssdsss", $type, $category, $amountParam, $date, $description, $receiptName);
-        $stmt->execute();
-        $stmt->close();
-    } else {
-        error_log("Budget insert prepare failed: " . $conn->error);
-    }
-
-    header("Location: budget.php");
-    exit;
-}
-
-// Fetch all budget entries (all users can see)
-$entries = [];
-$result = $conn->query("SELECT * FROM budget ORDER BY date DESC");
-if ($result) {
-    while ($row = $result->fetch_assoc()) {
-        $entries[] = $row;
-    }
-}
-?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Budget - SK CONNECT</title>
-    <link rel="stylesheet" href="../ALL_CSS/budget.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Budget - SK CONNECT</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
-
-<header>
-  <div class="logo-container">
-    <img src="../images/sklogo.png" alt="SK Logo" class="logo">
-    <h1 class="logo-text"><span class="sk">SK</span> <span class="connect">CONNECT</span></h1>
+<div class="container mt-5">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Budget</h2>
+    <a class="btn btn-secondary" href="{{ route('dashboard') }}">Back</a>
   </div>
 
-  <nav>
-    <ul>
-      <li><a href="dashboard.php">Home</a></li>
-      <li><a href="../ALL_HTML/about.html">About Us</a></li>
-      <li><a href="members.php">SK Members</a></li>
-      <li><a href="events.php">Events</a></li>
-      <li><a href="#" class="active">Budget Reports</a></li>
-      <li><a href="../ALL_HTML/contact.html">Contact</a></li>
-      <li><a href="news.php">News & Announcements</a></li>
-    </ul>
-  </nav>
-</header>
+  @if (session('status'))
+    <div class="alert alert-success">{{ session('status') }}</div>
+  @endif
 
-<main class="budget-main">
+  @if ($errors->any())
+    <div class="alert alert-danger">{{ $errors->first() }}</div>
+  @endif
 
-  <section class="hero-section">
-      <h2>Budget Reports</h2>
-      <p>View past entries, and admins can add new income or expenses.</p>
-  </section>
-
-  <!-- Admin-only: Add Budget Form -->
-  <?php if (isAdmin()): ?>
-  <section class="form-section">
-      <h3>Add Budget Entry</h3>
-      <form action="" method="POST" enctype="multipart/form-data" class="budget-form">
-          <label>Type</label>
-          <select name="type" required>
-              <option value="Income">Income</option>
-              <option value="Expense">Expense</option>
-          </select>
-
-          <label>Category</label>
-          <input type="text" name="category" placeholder="Optional category">
-
-          <label>Amount</label>
-          <input type="number" name="amount" step="0.01" required>
-
-          <label>Date</label>
-          <input type="date" name="date" required>
-
-          <label>Description</label>
-          <textarea name="description" placeholder="Optional notes"></textarea>
-
-          <label>Receipt (Optional)</label>
-          <input type="file" name="receipt" accept=".jpg,.png,.pdf">
-
-          <button type="submit" name="add_budget">Add Entry</button>
+  <div class="card mb-4">
+    <div class="card-header">Add Budget Entry</div>
+    <div class="card-body">
+      <form method="POST" action="{{ route('budget.store') }}">
+        @csrf
+        <div class="row g-3">
+          <div class="col-md-3">
+            <select name="type" class="form-select" required>
+              <option value="">Type</option>
+              <option value="Income" @selected(old('type') === 'Income')>Income</option>
+              <option value="Expense" @selected(old('type') === 'Expense')>Expense</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <input type="text" name="category" class="form-control" placeholder="Category" value="{{ old('category') }}">
+          </div>
+          <div class="col-md-2">
+            <input type="number" step="0.01" name="amount" class="form-control" placeholder="Amount" required value="{{ old('amount') }}">
+          </div>
+          <div class="col-md-4">
+            <input type="date" name="date" class="form-control" required value="{{ old('date') }}">
+          </div>
+          <div class="col-12">
+            <textarea name="description" class="form-control" rows="2" placeholder="Description">{{ old('description') }}</textarea>
+          </div>
+          <div class="col-12">
+            <input type="text" name="receipt_path" class="form-control" placeholder="Receipt path (optional)" value="{{ old('receipt_path') }}">
+          </div>
+        </div>
+        <button class="btn btn-primary mt-3">Save</button>
       </form>
-  </section>
-  <?php endif; ?>
+    </div>
+  </div>
 
-  <section class="entries-section">
-      <h3>All Budget Entries</h3>
-      <?php foreach($entries as $entry): ?>
-      <div class="entry-card">
-          <p><strong>Type:</strong> <?= htmlspecialchars($entry['type']) ?></p>
-          <p><strong>Category:</strong> <?= htmlspecialchars($entry['category']) ?></p>
-          <p><strong>Amount:</strong> ₱<?= number_format($entry['amount'],2) ?></p>
-          <p><strong>Date:</strong> <?= date("F j, Y", strtotime($entry['date'])) ?></p>
-          <p><strong>Description:</strong> <?= nl2br(htmlspecialchars($entry['description'])) ?></p>
-          <?php if ($entry['receipt_path']): ?>
-              <p><strong>Receipt:</strong> <a href="../uploads/budget_receipts/<?= htmlspecialchars($entry['receipt_path']) ?>" target="_blank">View</a></p>
-          <?php endif; ?>
-      </div>
-      <?php endforeach; ?>
-  </section>
-
-</main>
-
-<footer>
-  © <?= date("Y") ?> SK CONNECT. All rights reserved.
-</footer>
-
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Category</th>
+        <th>Amount</th>
+        <th>Date</th>
+        <th>Description</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @forelse ($budgets ?? [] as $item)
+        <tr>
+          <td>{{ $item->type }}</td>
+          <td>{{ $item->category }}</td>
+          <td>{{ $item->amount }}</td>
+          <td>{{ $item->date }}</td>
+          <td>{{ $item->description }}</td>
+          <td class="text-nowrap">
+            <form method="POST" action="{{ route('budget.destroy', $item) }}" class="d-inline">
+              @csrf
+              @method('DELETE')
+              <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this entry?')">Delete</button>
+            </form>
+          </td>
+        </tr>
+      @empty
+        <tr>
+          <td colspan="6" class="text-center text-muted">No budget entries yet.</td>
+        </tr>
+      @endforelse
+    </tbody>
+  </table>
+</div>
 </body>
 </html>

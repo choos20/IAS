@@ -1,132 +1,81 @@
-<?php
-include __DIR__ . '/../includes/db.php';      // Database connection
-include __DIR__ . '/../includes/auth.php';    // Auth functions
-
-requireLogin(); // Only logged-in users can view
-
-$message = "";
-
-// ==========================
-// Admin-only: Handle CREATE
-// ==========================
-if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['add_member']) && isAdmin()) {
-    $first_name = trim($_POST['first_name']);
-    $last_name  = trim($_POST['last_name']);
-    $position   = trim($_POST['position']);
-
-    // Handle file upload
-    $photo = "";
-    if (!empty($_FILES['photo']['name'])) {
-        $target_dir = "../uploads/";
-        if (!is_dir($target_dir)) mkdir($target_dir, 0777, true);
-        $photo = $target_dir . basename($_FILES["photo"]["name"]);
-        move_uploaded_file($_FILES["photo"]["tmp_name"], $photo);
-    }
-
-    $stmt = $conn->prepare("INSERT INTO members (first_name, last_name, position, photo) VALUES (?, ?, ?, ?)");
-    $stmt->bind_param("ssss", $first_name, $last_name, $position, $photo);
-    if ($stmt->execute()) {
-        $message = "✅ Member added successfully!";
-    } else {
-        $message = "❌ Error adding member.";
-    }
-}
-
-// ==========================
-// Admin-only: Handle DELETE
-// ==========================
-if (isset($_GET['delete']) && isAdmin()) {
-    $id = (int)$_GET['delete'];
-    $stmt = $conn->prepare("DELETE FROM members WHERE id = ?");
-    $stmt->bind_param("i", $id);
-    $stmt->execute();
-    header("Location: members.php");
-    exit;
-}
-
-// ==========================
-// Fetch members (all users can see)
-// ==========================
-$result = $conn->query("SELECT * FROM members ORDER BY id DESC");
-?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SK Members - SK CONNECT</title>
-  <link rel="stylesheet" href="../ALL_CSS/members.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Members - SK CONNECT</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
-  <header>
-    <div class="logo-container">
-      <img src="../images/sklogo.png" alt="SK Logo" class="logo">
-      <h1 class="logo-text"><span class="sk">SK</span> <span class="connect">CONNECT</span></h1>
+<div class="container mt-5">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Members</h2>
+    <a class="btn btn-secondary" href="{{ route('dashboard') }}">Back</a>
+  </div>
+
+  @if (session('status'))
+    <div class="alert alert-success">{{ session('status') }}</div>
+  @endif
+
+  @if ($errors->any())
+    <div class="alert alert-danger">{{ $errors->first() }}</div>
+  @endif
+
+  <div class="card mb-4">
+    <div class="card-header">Add Member</div>
+    <div class="card-body">
+      <form method="POST" action="{{ route('members.store') }}">
+        @csrf
+        <div class="row g-3">
+          <div class="col-md-6">
+            <input type="text" name="first_name" class="form-control" placeholder="First name" value="{{ old('first_name') }}">
+          </div>
+          <div class="col-md-6">
+            <input type="text" name="last_name" class="form-control" placeholder="Last name" value="{{ old('last_name') }}">
+          </div>
+          <div class="col-md-6">
+            <input type="text" name="position" class="form-control" placeholder="Position" value="{{ old('position') }}">
+          </div>
+          <div class="col-md-6">
+            <input type="text" name="photo" class="form-control" placeholder="Photo URL (optional)" value="{{ old('photo') }}">
+          </div>
+        </div>
+        <button class="btn btn-primary mt-3">Save</button>
+      </form>
     </div>
-    <nav>
-      <ul>
-        <li><a href="../ALL_PHP/dashboard.php">Home</a></li>
-        <li><a href="../ALL_HTML/about.html">About Us</a></li>
-        <li><a href="../ALL_PHP/members.php" class="active">SK Members</a></li>
-        <li><a href="../ALL_PHP/events.php">Events</a></li>
-        <li><a href="../ALL_PHP/budget.php">Budget Reports</a></li>
-        <li><a href="../ALL_HTML/gallery.html">Gallery / Media</a></li>
-        <li><a href="../ALL_HTML/contact.html">Contact Us</a></li>
-        <li><a href="../ALL_PHP/news.php">News & Announcements</a></li>
-      </ul>
-    </nav>
-  </header>
+  </div>
 
-  <main>
-    <h2>SK MEMBERS</h2>
-
-    <?php if (!empty($message)): ?>
-      <p class="message"><?= htmlspecialchars($message) ?></p>
-    <?php endif; ?>
-
-    <!-- ========================== -->
-    <!-- Admin-only: Add Member Form -->
-    <!-- ========================== -->
-    <?php if (isAdmin()): ?>
-    <form method="POST" enctype="multipart/form-data" class="add-member-form">
-      <input type="text" name="first_name" placeholder="First Name" >
-      <input type="text" name="last_name" placeholder="Last Name" >
-      <input type="text" name="position" placeholder="Position" >
-      <input type="file" name="photo" accept="image/*">
-      <button type="submit" name="add_member">Add Member</button>
-    </form>
-    <?php endif; ?>
-
-    <!-- ========================== -->
-    <!-- Members Table -->
-    <!-- ========================== -->
-    <table>
+  <table class="table table-striped">
+    <thead>
       <tr>
-        <th>Photo</th>
-        <th>Full Name</th>
+        <th>Name</th>
         <th>Position</th>
-        <?php if (isAdmin()): ?><th>Actions</th><?php endif; ?>
+        <th>Photo</th>
+        <th></th>
       </tr>
-
-      <?php while($row = $result->fetch_assoc()): ?>
-      <tr>
-        <td><img src="<?= htmlspecialchars($row['photo']) ?>" class="member-photo" alt=""></td>
-        <td><?= htmlspecialchars($row['first_name'] . ' ' . $row['last_name']) ?></td>
-        <td><?= htmlspecialchars($row['position']) ?></td>
-        <?php if (isAdmin()): ?>
-        <td class="actions">
-          <a href="edit_member.php?id=<?= $row['id'] ?>">Edit</a> |
-          <a href="members.php?delete=<?= $row['id'] ?>" onclick="return confirm('Delete this member?')">Delete</a>
-        </td>
-        <?php endif; ?>
-      </tr>
-      <?php endwhile; ?>
-    </table>
-  </main>
-
-  <footer>
-    © <?= date("Y") ?> SK CONNECT. All rights reserved.
-  </footer>
+    </thead>
+    <tbody>
+      @forelse ($members as $member)
+        <tr>
+          <td>{{ trim($member->first_name . ' ' . $member->last_name) }}</td>
+          <td>{{ $member->position }}</td>
+          <td>{{ $member->photo }}</td>
+          <td class="text-nowrap">
+            <a class="btn btn-sm btn-outline-primary" href="{{ route('members.edit', $member) }}">Edit</a>
+            <form method="POST" action="{{ route('members.destroy', $member) }}" class="d-inline">
+              @csrf
+              @method('DELETE')
+              <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this member?')">Delete</button>
+            </form>
+          </td>
+        </tr>
+      @empty
+        <tr>
+          <td colspan="4" class="text-center text-muted">No members yet.</td>
+        </tr>
+      @endforelse
+    </tbody>
+  </table>
+</div>
 </body>
 </html>

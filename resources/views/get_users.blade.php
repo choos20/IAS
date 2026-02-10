@@ -1,28 +1,17 @@
-<?php
-include 'includes/db.php';
-
-$fullname = $_POST['fullname'] ?? '';
-$email = $_POST['email'] ?? '';
-$username = $_POST['username'] ?? '';
-$password = $_POST['password'] ?? '';
-
-if (!$fullname || !$email || !$username || !$password) {
-    die("All fields are required.");
-}
-
-$hashed = password_hash($password, PASSWORD_DEFAULT);
-
-// ✅ Use 'password' (not 'password_hash')
-$stmt = $conn->prepare("INSERT INTO users (fullname, email, username, password) VALUES (?, ?, ?, ?)");
-$stmt->bind_param('ssss', $fullname, $email, $username, $hashed);
-
-if ($stmt->execute()) {
-    header("Location: add_user.php?success=1");
-    exit;
-} else {
-    echo "Error: " . $stmt->error;
-}
-
-$stmt->close();
-$conn->close();
-?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Users - SK CONNECT</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container mt-5">
+  <div class="alert alert-info">
+    User creation is handled from the Users page.
+  </div>
+  <a class="btn btn-primary" href="{{ route('users.index') }}">Go to Users</a>
+</div>
+</body>
+</html>

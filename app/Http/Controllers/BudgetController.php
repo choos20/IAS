@@ -9,39 +9,53 @@ class BudgetController extends Controller
 {
     public function index()
     {
-        return response()->json(Budget::all());
+        $budgets = Budget::orderByDesc('date')->get();
+        return view('budget', compact('budgets'));
     }
 
-    public function show($id)
+    public function create()
     {
-        return response()->json(Budget::findOrFail($id));
+        return view('budget');
     }
 
     public function store(Request $request)
     {
         $data = $request->validate([
             'type' => 'required|in:Income,Expense',
-            'category' => 'nullable|string',
+            'category' => 'nullable|string|max:255',
             'amount' => 'required|numeric',
             'date' => 'required|date',
             'description' => 'nullable|string',
-            'receipt_path' => 'nullable|string',
+            'receipt_path' => 'nullable|string|max:255',
         ]);
 
-        $budget = Budget::create($data);
-        return response()->json($budget, 201);
+        Budget::create($data);
+        return redirect()->route('budget.index')->with('status', 'Budget entry saved.');
     }
 
-    public function update(Request $request, $id)
+    public function edit(Budget $budget)
     {
-        $budget = Budget::findOrFail($id);
-        $budget->update($request->all());
-        return response()->json($budget);
+        return view('budget', compact('budget'));
     }
 
-    public function destroy($id)
+    public function update(Request $request, Budget $budget)
     {
-        Budget::findOrFail($id)->delete();
-        return response()->noContent();
+        $data = $request->validate([
+            'type' => 'required|in:Income,Expense',
+            'category' => 'nullable|string|max:255',
+            'amount' => 'required|numeric',
+            'date' => 'required|date',
+            'description' => 'nullable|string',
+            'receipt_path' => 'nullable|string|max:255',
+        ]);
+
+        $budget->update($data);
+        return redirect()->route('budget.index')->with('status', 'Budget entry updated.');
+    }
+
+    public function destroy(Budget $budget)
+    {
+        $budget->delete();
+        return redirect()->route('budget.index')->with('status', 'Budget entry deleted.');
     }
 }

@@ -1,68 +1,32 @@
-<?php
-session_start(); //use for login session
-include __DIR__ . '/../includes/db.php'; // database connection, //returns the current folder of the file.
-
-
-// Redirect if not logged in
-if (!isset($_SESSION['user_id'])) {
-    header("Location: index.php");
-    exit;
-}
-
-$username = $_SESSION['username']; //Reads the logged-in user's name from the session., Welcome Admin 2
-?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"> 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!--makes the page responsive on mobile-->
-  <title>Dashboard - SK CONNECT</title>  <!--"Dashboard - SK CONNECT"-->
-  <link rel="stylesheet" href="../ALL_CSS/dashboard.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - SK CONNECT</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-<body class="dashboard-body">
-
-<header>
-  <div class="header-left">
-    <img src="../images/sklogo.png" alt="SK Logo">
-    <div>
-      <div class="logo-text">
-        <span class="sk">SK</span> <span class="connect">CONNECT</span>
-      </div>
-      <h1>Welcome, <?= htmlspecialchars($username) ?>!</h1>
-    </div>
-  </div>
-  <a href="logout.php" class="logout-btn">Logout</a>
-</header>
-
-<nav>
-  <ul>
-    <li><a href="../ALL_PHP/dashboard.php" class="active">Home</a></li>
-    <li><a href="../ALL_HTML/about.html">About Us</a></li>
-    <li><a href="../ALL_PHP/members.php">SK Members</a></li>
-    <li><a href="../ALL_PHP/events.php">Events</a></li>
-    <li><a href="../ALL_PHP/budget.php">Budget Reports</a></li>
-    <li><a href="../ALL_HTML/contact.html">Contact Us</a></li>
-    <li><a href="../ALL_PHP/news.php">News & Announcements</a></li>
-  </ul>
-</nav> 
-
-<!-- Main content -->
-<main class="dashboard-main">
-  <div class="center-image">
-    <img src="../images/skfrontpage.png" alt="SK Front Page">
+<body>
+<div class="container mt-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Dashboard</h2>
+    <form method="POST" action="{{ route('logout') }}">
+      @csrf
+      <button class="btn btn-outline-danger">Logout</button>
+    </form>
   </div>
 
-  <!-- Welcome text below image -->
-  <div class="welcome-text">
-    <h2>Welcome to SK CONNECT</h2>
-    <p>Your gateway to community projects, events, and more!</p>
+  <div class="alert alert-info">
+    Welcome, {{ auth()->user()->fullname ?? auth()->user()->username ?? auth()->user()->email }}!
   </div>
-</main>
 
-<footer>
-  © <?= date("Y") ?> SK CONNECT. All rights reserved.
-</footer>
-
+  <div class="list-group">
+    <a class="list-group-item list-group-item-action" href="{{ route('users.index') }}">Manage Users</a>
+    <a class="list-group-item list-group-item-action" href="{{ route('events.index') }}">Events</a>
+    <a class="list-group-item list-group-item-action" href="{{ route('news.index') }}">News</a>
+    <a class="list-group-item list-group-item-action" href="{{ route('members.index') }}">Members</a>
+    <a class="list-group-item list-group-item-action" href="{{ route('budget.index') }}">Budget</a>
+  </div>
+</div>
 </body>
 </html>

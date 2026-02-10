@@ -9,35 +9,46 @@ class NewsController extends Controller
 {
     public function index()
     {
-        return response()->json(News::all());
+        $news = News::orderByDesc('date_posted')->get();
+        return view('news', compact('news'));
     }
 
-    public function show($id)
+    public function create()
     {
-        return response()->json(News::findOrFail($id));
+        return view('add_news');
     }
 
     public function store(Request $request)
     {
         $data = $request->validate([
-            'title' => 'required|string',
+            'title' => 'required|string|max:255',
             'content' => 'required|string',
         ]);
 
-        $news = News::create($data);
-        return response()->json($news, 201);
+        $data['date_posted'] = now();
+        News::create($data);
+        return redirect()->route('news.index')->with('status', 'News posted.');
     }
 
-    public function update(Request $request, $id)
+    public function edit(News $news)
     {
-        $news = News::findOrFail($id);
-        $news->update($request->all());
-        return response()->json($news);
+        return view('edit_news', compact('news'));
     }
 
-    public function destroy($id)
+    public function update(Request $request, News $news)
     {
-        News::findOrFail($id)->delete();
-        return response()->noContent();
+        $data = $request->validate([
+            'title' => 'required|string|max:255',
+            'content' => 'required|string',
+        ]);
+
+        $news->update($data);
+        return redirect()->route('news.index')->with('status', 'News updated.');
+    }
+
+    public function destroy(News $news)
+    {
+        $news->delete();
+        return redirect()->route('news.index')->with('status', 'News deleted.');
     }
 }

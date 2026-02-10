@@ -1,21 +1,32 @@
-<?php
-include __DIR__ . '/../includes/db.php';
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add News - SK CONNECT</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container mt-5">
+  <h2 class="mb-3">Add News</h2>
 
-if (isset($_POST['add'])) {
-    $title = trim($_POST['title']);
-    $content = trim($_POST['content']);
+  @if ($errors->any())
+    <div class="alert alert-danger">{{ $errors->first() }}</div>
+  @endif
 
-    if (!empty($title) && !empty($content)) {
-        $stmt = $conn->prepare("INSERT INTO news (title, content, date_posted) VALUES (?, ?, NOW())");
-        $stmt->bind_param("ss", $title, $content);
-
-        if ($stmt->execute()) {
-            echo "<script>alert('Announcement added successfully!'); window.location.href='news.php';</script>";
-        } else {
-            echo "<script>alert('Failed to add announcement.'); window.location.href='news.php';</script>";
-        }
-    } else {
-        echo "<script>alert('Please fill in all fields.'); window.location.href='news.php';</script>";
-    }
-}
-?>
+  <form method="POST" action="{{ route('news.store') }}">
+    @csrf
+    <div class="mb-3">
+      <label class="form-label">Title</label>
+      <input type="text" name="title" class="form-control" required value="{{ old('title') }}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Content</label>
+      <textarea name="content" class="form-control" rows="5" required>{{ old('content') }}</textarea>
+    </div>
+    <button class="btn btn-primary">Publish</button>
+    <a class="btn btn-secondary" href="{{ route('news.index') }}">Cancel</a>
+  </form>
+</div>
+</body>
+</html>

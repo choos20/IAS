@@ -1,27 +1,40 @@
-<?php
-include 'db.php';
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Event - SK CONNECT</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container mt-5">
+  <h2 class="mb-3">Add Event</h2>
 
-$title = $_POST['title'];
-$date = $_POST['event_date'];
-$desc = $_POST['description'];
+  @if ($errors->any())
+    <div class="alert alert-danger">{{ $errors->first() }}</div>
+  @endif
 
-$uploadDir = "../uploads/event_images/";
-$imageName = basename($_FILES['image']['name']);
-$tmpName = $_FILES['image']['tmp_name'];
-
-if (!file_exists($uploadDir)) {
-  mkdir($uploadDir, 0777, true);
-}
-
-move_uploaded_file($tmpName, $uploadDir . $imageName);
-
-$sql = "INSERT INTO events (title, event_date, description, image_path)
-        VALUES ('$title', '$date', '$desc', '$imageName')";
-
-if ($conn->query($sql)) {
-  header("Location: events.php");
-  exit();
-} else {
-  echo "Error: " . $conn->error;
-}
-?>
+  <form method="POST" action="{{ route('events.store') }}">
+    @csrf
+    <div class="mb-3">
+      <label class="form-label">Title</label>
+      <input type="text" name="title" class="form-control" required value="{{ old('title') }}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Event Date</label>
+      <input type="date" name="event_date" class="form-control" required value="{{ old('event_date') }}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Description</label>
+      <textarea name="description" class="form-control" rows="4" required>{{ old('description') }}</textarea>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Image Path (optional)</label>
+      <input type="text" name="image_path" class="form-control" value="{{ old('image_path') }}">
+    </div>
+    <button class="btn btn-primary">Save</button>
+    <a class="btn btn-secondary" href="{{ route('events.index') }}">Cancel</a>
+  </form>
+</div>
+</body>
+</html>

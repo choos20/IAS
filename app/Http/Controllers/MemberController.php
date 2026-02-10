@@ -9,37 +9,49 @@ class MemberController extends Controller
 {
     public function index()
     {
-        return response()->json(Member::all());
+        $members = Member::orderByDesc('id')->get();
+        return view('members', compact('members'));
     }
 
-    public function show($id)
+    public function create()
     {
-        return response()->json(Member::findOrFail($id));
+        return view('members');
     }
 
     public function store(Request $request)
     {
         $data = $request->validate([
-            'first_name' => 'nullable|string',
-            'last_name' => 'nullable|string',
-            'position' => 'nullable|string',
-            'photo' => 'nullable|string',
+            'first_name' => 'nullable|string|max:255',
+            'last_name' => 'nullable|string|max:255',
+            'position' => 'nullable|string|max:255',
+            'photo' => 'nullable|string|max:255',
         ]);
 
-        $member = Member::create($data);
-        return response()->json($member, 201);
+        Member::create($data);
+        return redirect()->route('members.index')->with('status', 'Member added.');
     }
 
-    public function update(Request $request, $id)
+    public function edit(Member $member)
     {
-        $member = Member::findOrFail($id);
-        $member->update($request->all());
-        return response()->json($member);
+        return view('edit_member', compact('member'));
     }
 
-    public function destroy($id)
+    public function update(Request $request, Member $member)
     {
-        Member::findOrFail($id)->delete();
-        return response()->noContent();
+        $data = $request->validate([
+            'first_name' => 'nullable|string|max:255',
+            'last_name' => 'nullable|string|max:255',
+            'position' => 'nullable|string|max:255',
+            'photo' => 'nullable|string|max:255',
+        ]);
+
+        $member->update($data);
+        return redirect()->route('members.index')->with('status', 'Member updated.');
+    }
+
+    public function destroy(Member $member)
+    {
+        $member->delete();
+        return redirect()->route('members.index')->with('status', 'Member deleted.');
     }
 }

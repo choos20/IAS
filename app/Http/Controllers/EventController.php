@@ -9,37 +9,49 @@ class EventController extends Controller
 {
     public function index()
     {
-        return response()->json(Event::all());
+        $events = Event::orderByDesc('event_date')->get();
+        return view('events', compact('events'));
     }
 
-    public function show($id)
+    public function create()
     {
-        return response()->json(Event::findOrFail($id));
+        return view('add_event');
     }
 
     public function store(Request $request)
     {
         $data = $request->validate([
-            'title' => 'required|string',
+            'title' => 'required|string|max:255',
             'event_date' => 'required|date',
             'description' => 'required|string',
-            'image_path' => 'nullable|string',
+            'image_path' => 'nullable|string|max:255',
         ]);
 
-        $event = Event::create($data);
-        return response()->json($event, 201);
+        Event::create($data);
+        return redirect()->route('events.index')->with('status', 'Event created.');
     }
 
-    public function update(Request $request, $id)
+    public function edit(Event $event)
     {
-        $event = Event::findOrFail($id);
-        $event->update($request->all());
-        return response()->json($event);
+        return view('update_event', compact('event'));
     }
 
-    public function destroy($id)
+    public function update(Request $request, Event $event)
     {
-        Event::findOrFail($id)->delete();
-        return response()->noContent();
+        $data = $request->validate([
+            'title' => 'required|string|max:255',
+            'event_date' => 'required|date',
+            'description' => 'required|string',
+            'image_path' => 'nullable|string|max:255',
+        ]);
+
+        $event->update($data);
+        return redirect()->route('events.index')->with('status', 'Event updated.');
+    }
+
+    public function destroy(Event $event)
+    {
+        $event->delete();
+        return redirect()->route('events.index')->with('status', 'Event deleted.');
     }
 }

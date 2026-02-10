@@ -1,94 +1,73 @@
-<?php
-include __DIR__ . '/../includes/db.php';
-include __DIR__ . '/../includes/auth.php';
-
-requireLogin(); // only logged-in users can view
-
-// Fetch all news
-$result = $conn->query("SELECT * FROM news ORDER BY date_posted DESC");
-?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>News & Announcements - SK CONNECT</title>
-  <link rel="stylesheet" href="../ALL_CSS/news.css">
+  <title>News - SK CONNECT</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
+<div class="container mt-5">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>News</h2>
+    <a class="btn btn-secondary" href="{{ route('dashboard') }}">Back</a>
+  </div>
 
-<header>
-  <div class="header-left">
-    <img src="../images/sklogo.png" alt="SK CONNECT Logo">
-    <div class="logo-text">
-      <span class="sk">SK</span> <span class="connect">CONNECT</span>
+  @if (session('status'))
+    <div class="alert alert-success">{{ session('status') }}</div>
+  @endif
+
+  @if ($errors->any())
+    <div class="alert alert-danger">{{ $errors->first() }}</div>
+  @endif
+
+  <div class="card mb-4">
+    <div class="card-header">Post News</div>
+    <div class="card-body">
+      <form method="POST" action="{{ route('news.store') }}">
+        @csrf
+        <div class="mb-3">
+          <input type="text" name="title" class="form-control" placeholder="Title" required value="{{ old('title') }}">
+        </div>
+        <div class="mb-3">
+          <textarea name="content" class="form-control" rows="4" placeholder="Content" required>{{ old('content') }}</textarea>
+        </div>
+        <button class="btn btn-primary">Publish</button>
+      </form>
     </div>
   </div>
-</header>
 
-<!-- Navigation -->
-<nav>
-  <ul>
-    <li><a href="../ALL_PHP/dashboard.php">Home</a></li>
-    <li><a href="../ALL_HTML/about.html">About Us</a></li>
-    <li><a href="../ALL_PHP/members.php">SK Members</a></li>
-    <li><a href="../ALL_PHP/events.php">Events</a></li>
-    <li><a href="../ALL_PHP/budget.php">Budget Reports</a></li>
-    <li><a href="../ALL_HTML/contact.html">Contact Us</a></li>
-    <li><a href="../ALL_PHP/news.php" class="active">News & Announcements</a></li>
-  </ul>
-</nav>
-
-<main class="news-main">
-
-  <section class="news-hero">
-    <h1>News & Announcements</h1>
-    <p>Stay updated with the latest community news from SK CONNECT.</p>
-  </section>
-
-  <section class="news-section">
-    <?php if ($result->num_rows > 0): ?>
-      <?php while($row = $result->fetch_assoc()): ?>
-        <article class="news-card">
-          <h2><?= htmlspecialchars($row['title']) ?></h2>
-          <p class="date">Posted on <?= date("F j, Y", strtotime($row['date_posted'])) ?></p>
-          <p><?= nl2br(htmlspecialchars($row['content'])) ?></p>
-
-          <!-- Admin-only actions -->
-          <?php if (isAdmin()): ?>
-          <div class="actions">
-            <a href="edit_news.php?id=<?= $row['id'] ?>" class="edit-btn">Edit</a>
-            <a href="delete_news.php?id=<?= $row['id'] ?>" class="delete-btn" onclick="return confirm('Delete this announcement?')">Delete</a>
-          </div>
-          <?php endif; ?>
-        </article>
-      <?php endwhile; ?>
-    <?php else: ?>
-      <p style="text-align:center;">No announcements yet.</p>
-    <?php endif; ?>
-  </section>
-
-  <!-- Admin-only: Add News Form -->
-  <?php if (isAdmin()): ?>
-  <section class="add-news">
-    <h2>Add New Announcement</h2>
-    <form action="add_news.php" method="POST">
-      <input type="text" name="title" placeholder="Title" required>
-      <textarea name="content" placeholder="Write your announcement..." required></textarea>
-      <button type="submit" name="add">Add Announcement</button>
-    </form>
-  </section>
-  <?php endif; ?>
-
-  <div class="back-container">
-    <a href="dashboard.php" class="back-btn">← Back</a>
-  </div>
-</main>
-
-<footer>
-  &copy; <?= date("Y") ?> SK CONNECT. All rights reserved.
-</footer>
-
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Date Posted</th>
+        <th>Content</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @forelse ($news as $item)
+        <tr>
+          <td>{{ $item->title }}</td>
+          <td>{{ $item->date_posted }}</td>
+          <td>{{ $item->content }}</td>
+          <td class="text-nowrap">
+            <a class="btn btn-sm btn-outline-primary" href="{{ route('news.edit', $item) }}">Edit</a>
+            <form method="POST" action="{{ route('news.destroy', $item) }}" class="d-inline">
+              @csrf
+              @method('DELETE')
+              <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this news item?')">Delete</button>
+            </form>
+          </td>
+        </tr>
+      @empty
+        <tr>
+          <td colspan="4" class="text-center text-muted">No news yet.</td>
+        </tr>
+      @endforelse
+    </tbody>
+  </table>
+</div>
 </body>
 </html>
