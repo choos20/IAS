@@ -1,31 +1,55 @@
+<?php
+
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\SignupController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\EventController;
+use App\Http\Controllers\NewsController;
+use App\Http\Controllers\MemberController;
+use App\Http\Controllers\BudgetController;
 
-// Authentication
-Route::get('/', function () { return view('home'); })->name('login'); // Login Page
+/*
+|--------------------------------------------------------------------------
+| Public Routes (Guest)
+|--------------------------------------------------------------------------
+*/
+Route::get('/', function () { return view('home'); })->name('login');
 Route::get('/signup', function () { return view('signup'); })->name('register');
-Route::post('/signup', [SignupController::class, 'store'])->name('register.store');
 Route::get('/forgot-password', function () { return view('forgot'); })->name('forgot');
 
+Route::post('/signup', [SignupController::class, 'store'])->name('register.store');
 Route::post('/login', [AuthController::class, 'login']);
-Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::post('/forgot-password', function () {
+    return redirect()->route('forgot')->withErrors(['email' => 'Password reset not configured.']);
+})->name('forgot.submit');
 
-// Users (Protected)
-Route::get('/users', [UserController::class, 'index'])->middleware('auth')->name('users.index');
-Route::post('/users', [UserController::class, 'store'])->middleware('auth')->name('users.store');
+/*
+|--------------------------------------------------------------------------
+| Protected Routes (Auth Required)
+|--------------------------------------------------------------------------
+*/
+Route::middleware('auth')->group(function () {
+    
+    Route::get('/dashboard', function () { return view('dashboard'); })->name('dashboard');
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// Dashboard (Protected by auth)
-Route::get('/dashboard', function () { return view('dashboard'); })->middleware('auth')->name('dashboard');
+    // User Management
+    Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::post('/users', [UserController::class, 'store'])->name('users.store');
 
-// Your Feature Resources
-Route::resource('events', App\Http\Controllers\EventController::class)->middleware('auth');
-Route::resource('news', App\Http\Controllers\NewsController::class)->middleware('auth');
-Route::resource('members', App\Http\Controllers\MemberController::class)->middleware('auth');
-Route::resource('budget', App\Http\Controllers\BudgetController::class)->middleware('auth');
+    // Resources
+    Route::resource('events', EventController::class);
+    Route::resource('news', NewsController::class);
+    Route::resource('members', MemberController::class);
+    Route::resource('budget', BudgetController::class);
+});
 
-// Simple placeholders for OTP/password reset flows (to avoid 404s)
+/*
+|--------------------------------------------------------------------------
+| OTP / Password Reset Placeholders
+|--------------------------------------------------------------------------
+*/
 Route::get('/verify-otp', function () { return view('verify_otp'); })->name('verify.otp');
 Route::post('/verify-otp', function () {
     return redirect()->route('verify.otp')->withErrors(['otp' => 'OTP verification not configured.']);
@@ -40,7 +64,3 @@ Route::get('/verify-login-otp', function () { return view('verify_login_otp'); }
 Route::post('/verify-login-otp', function () {
     return redirect()->route('verify.login.otp')->withErrors(['otp' => 'Login OTP not configured.']);
 })->name('verify.login.otp.submit');
-
-Route::post('/forgot-password', function () {
-    return redirect()->route('forgot')->withErrors(['email' => 'Password reset not configured.']);
-})->name('forgot.submit');
