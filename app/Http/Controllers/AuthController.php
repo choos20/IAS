@@ -36,7 +36,7 @@ class AuthController extends Controller
                     ->withErrors(['user' => "Too many failed OTP attempts. Try again in {$minutesLeft} minute(s)."])
                     ->onlyInput('user');
             }
-
+// Generate and send OTP
             $otp = (string) random_int(100000, 999999);
             $expiresAt = now()->addMinutes(3)->timestamp;
             $request->session()->put([
@@ -283,7 +283,7 @@ class AuthController extends Controller
             'forgot_password_otp_last_sent_at' => time(),
             'forgot_password_verified' => false,
         ]);
-
+//2 step 
         Mail::raw("Your SK CONNECT password reset OTP is: {$otp}. It expires in 5 minutes.", function ($message) use ($user) {
             $message->to($user->email)
                 ->subject('Your SK CONNECT Password Reset OTP');
@@ -303,4 +303,7 @@ class AuthController extends Controller
         return redirect('/');
     }
 }
-                   
+
+//$otp = (string) random_int(100000, 999999);
+//$expiresAt = now()->addMinutes(3)->timestamp; // <--- CHANGE THIS
+
