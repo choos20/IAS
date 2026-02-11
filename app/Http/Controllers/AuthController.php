@@ -27,7 +27,9 @@ class AuthController extends Controller
         $user = User::where('username', $credentials['user'])
             ->orWhere('email', $credentials['user'])
             ->first();
-
+// New Plain Text Version:if ($user && $credentials['password'] === $user->password) {
+    // ... the rest of your lockout logic ...}
+    
         if ($user && Hash::check($credentials['password'], $user->password)) {
             $lockUntil = (int) Cache::get($this->otpLockKey($user->id), 0);
             if ($lockUntil > time()) {
