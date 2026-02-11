@@ -8,10 +8,7 @@
 </head>
 <body>
 <div class="container mt-5">
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="mb-0">Edit News</h2>
-    <a class="btn btn-secondary" href="{{ route('news.index') }}">Back</a>
-  </div>
+  <h2 class="mb-3">Edit News</h2>
 
   @if ($errors->any())
     <div class="alert alert-danger">{{ $errors->first() }}</div>

@@ -11,7 +11,7 @@
 <div class="container mt-5">
   <div class="d-flex justify-content-between align-items-center mb-3">
     <h2>Members</h2>
-    <a class="btn btn-secondary" href="{{ route('dashboard') }}">Back to Dashboard</a>
+    <a class="btn btn-secondary" href="{{ route('dashboard') }}">Back</a>
   </div>
 
   @if (session('status'))
@@ -75,7 +75,7 @@
                   class="member-photo"
                   onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"
                 >
-                <span style="display:none;" class="text-muted small">Image unavailable</span>
+                <span style="display:none;" class="text-muted small">{{ $member->photo }}</span>
               @else
                 <span class="text-muted small">No photo</span>
               @endif

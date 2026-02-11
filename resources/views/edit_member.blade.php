@@ -9,10 +9,7 @@
 </head>
 <body>
 <div class="container mt-5">
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="mb-0">Edit Member</h2>
-    <a class="btn btn-secondary" href="{{ route('members.index') }}">Back</a>
-  </div>
+  <h2 class="mb-3">Edit Member</h2>
 
   @if ($errors->any())
     <div class="alert alert-danger">{{ $errors->first() }}</div>
@@ -34,7 +31,7 @@
       <input type="text" name="position" class="form-control" value="{{ old('position', $member->position) }}">
     </div>
     <div class="mb-3">
-      <label class="form-label">Photo URL or Path</label>
+      <label class="form-label">Photo URL</label>
       <input type="text" name="photo" class="form-control" value="{{ old('photo', $member->photo) }}">
       <small class="text-muted">Use a full URL or a public path like <code>/images/member.jpg</code>.</small>
     </div>

@@ -12,7 +12,7 @@
 <div class="container mt-5">
   <div class="d-flex justify-content-between align-items-center mb-3">
     <h2>Events</h2>
-    <a class="btn btn-secondary" href="{{ route('dashboard') }}">Back to Dashboard</a>
+    <a class="btn btn-secondary" href="{{ route('dashboard') }}">Back</a>
   </div>
 
   @if (session('status'))
@@ -40,7 +40,7 @@
               <textarea name="description" class="form-control" rows="3" placeholder="Description" required>{{ old('description') }}</textarea>
             </div>
             <div class="col-12">
-              <input type="text" name="image_path" class="form-control" placeholder="Image URL or path (optional)" value="{{ old('image_path') }}">
+              <input type="text" name="image_path" class="form-control" placeholder="Image path (optional)" value="{{ old('image_path') }}">
             </div>
           </div>
           <button class="btn btn-primary mt-3">Save</button>
@@ -49,7 +49,7 @@
     </div>
   @endif
 
-  <table class="table table-striped align-middle">
+  <table class="table table-striped">
     <thead>
       <tr>
         <th>Title</th>
@@ -65,24 +65,7 @@
           <td>{{ $event->title }}</td>
           <td>{{ $event->event_date }}</td>
           <td>{{ $event->description }}</td>
-          <td>
-            @if (!empty($event->image_path))
-              @php
-                $rawImage = trim($event->image_path);
-                $imageUrl = preg_match('/^(https?:)?\/\//i', $rawImage) ? $rawImage : asset(ltrim($rawImage, '/'));
-              @endphp
-              <img
-                src="{{ $imageUrl }}"
-                alt="{{ $event->title }}"
-                class="event-thumb"
-                style="width: 90px; height: 90px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(255,255,255,0.5);"
-                onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"
-              >
-              <span style="display:none;" class="text-muted small">Image unavailable</span>
-            @else
-              <span class="text-muted small">No image</span>
-            @endif
-          </td>
+          <td>{{ $event->image_path }}</td>
           <td class="text-nowrap">
             @if (auth()->user() && auth()->user()->role === 'admin')
               <a class="btn btn-sm btn-outline-primary" href="{{ route('events.edit', $event) }}">Edit</a>

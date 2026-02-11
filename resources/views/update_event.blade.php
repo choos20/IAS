@@ -9,10 +9,7 @@
 <body>
 @php($today = now()->toDateString())
 <div class="container mt-5">
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="mb-0">Edit Event</h2>
-    <a class="btn btn-secondary" href="{{ route('events.index') }}">Back</a>
-  </div>
+  <h2 class="mb-3">Edit Event</h2>
 
   @if ($errors->any())
     <div class="alert alert-danger">{{ $errors->first() }}</div>
@@ -34,7 +31,7 @@
       <textarea name="description" class="form-control" rows="4" required>{{ old('description', $event->description) }}</textarea>
     </div>
     <div class="mb-3">
-      <label class="form-label">Image URL or Path (optional)</label>
+      <label class="form-label">Image Path (optional)</label>
       <input type="text" name="image_path" class="form-control" value="{{ old('image_path', $event->image_path) }}">
     </div>
     <button class="btn btn-primary">Update</button>
