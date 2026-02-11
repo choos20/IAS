@@ -8,7 +8,9 @@
   @vite('resources/css/budget.css')
 </head>
 <body>
-@php($today = now()->toDateString())
+@php
+    $today = now()->toDateString();
+@endphp
 <div class="container mt-5">
   <div class="d-flex justify-content-between align-items-center mb-3">
     <h2>Budget</h2>
