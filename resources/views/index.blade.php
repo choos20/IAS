@@ -126,7 +126,7 @@ button:hover {
 
 <main class="container">
     <div class="logo">
-        <img src="{{ asset('sklogo.png') }}" alt="SK Logo">
+        <img src="{{ asset(path: 'sklogo.png') }}" alt="SK Logo">
     </div>
 
     <div class="logo-text">
