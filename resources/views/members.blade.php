@@ -26,7 +26,7 @@
     <div class="card mb-4">
       <div class="card-header">Add Member</div>
       <div class="card-body">
-        <form method="POST" action="{{ route('members.store') }}" class="member-form">
+        <form method="POST" action="{{ route('members.store') }}" class="member-form" enctype="multipart/form-data">
           @csrf
           <div class="row g-3">
             <div class="col-md-6">
@@ -39,7 +39,12 @@
               <input type="text" name="position" class="form-control" placeholder="Position" value="{{ old('position') }}">
             </div>
             <div class="col-md-6">
-              <input type="text" name="photo" class="form-control" placeholder="Photo URL or path (e.g. /images/member.jpg)" value="{{ old('photo') }}">
+              <label class="form-label">Upload Photo (optional)</label>
+              <input type="file" name="photo_file" class="form-control" accept="image/*">
+            </div>
+            <div class="col-md-6">
+              <small class="text-muted">Or enter image URL/path.</small>
+              <input type="text" name="photo" class="form-control mt-1" placeholder="Photo URL or path (e.g. /images/member.jpg)" value="{{ old('photo') }}">
             </div>
           </div>
           <button class="btn btn-primary mt-3">Save</button>
@@ -67,7 +72,15 @@
               @if (!empty($member->photo))
                 @php
                   $rawPhoto = trim($member->photo);
-                  $photoUrl = preg_match('/^(https?:)?\/\//i', $rawPhoto) ? $rawPhoto : asset(ltrim($rawPhoto, '/'));
+                  if (preg_match('/^(https?:)?\/\//i', $rawPhoto)) {
+                    $photoUrl = $rawPhoto;
+                  } elseif (str_starts_with($rawPhoto, '/')) {
+                    $photoUrl = asset(ltrim($rawPhoto, '/'));
+                  } elseif (str_starts_with($rawPhoto, 'storage/')) {
+                    $photoUrl = asset($rawPhoto);
+                  } else {
+                    $photoUrl = asset('storage/' . ltrim($rawPhoto, '/'));
+                  }
                 @endphp
                 <img
                   src="{{ $photoUrl }}"
@@ -75,7 +88,7 @@
                   class="member-photo"
                   onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"
                 >
-                <span style="display:none;" class="text-muted small">{{ $member->photo }}</span>
+                <span style="display:none;" class="text-muted small">Image unavailable</span>
               @else
                 <span class="text-muted small">No photo</span>
               @endif

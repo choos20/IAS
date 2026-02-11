@@ -27,7 +27,7 @@
     <div class="card mb-4">
       <div class="card-header">Add Event</div>
       <div class="card-body">
-        <form method="POST" action="{{ route('events.store') }}">
+        <form method="POST" action="{{ route('events.store') }}" enctype="multipart/form-data">
           @csrf
           <div class="row g-3">
             <div class="col-md-6">
@@ -40,7 +40,12 @@
               <textarea name="description" class="form-control" rows="3" placeholder="Description" required>{{ old('description') }}</textarea>
             </div>
             <div class="col-12">
-              <input type="text" name="image_path" class="form-control" placeholder="Image path (optional)" value="{{ old('image_path') }}">
+              <label class="form-label">Upload Event Image (optional)</label>
+              <input type="file" name="image_file" class="form-control" accept="image/*">
+            </div>
+            <div class="col-12">
+              <small class="text-muted">Or enter image URL/path if needed.</small>
+              <input type="text" name="image_path" class="form-control mt-1" placeholder="Image URL or path (optional)" value="{{ old('image_path') }}">
             </div>
           </div>
           <button class="btn btn-primary mt-3">Save</button>
@@ -49,7 +54,7 @@
     </div>
   @endif
 
-  <table class="table table-striped">
+  <table class="table table-striped align-middle">
     <thead>
       <tr>
         <th>Title</th>
@@ -65,7 +70,31 @@
           <td>{{ $event->title }}</td>
           <td>{{ $event->event_date }}</td>
           <td>{{ $event->description }}</td>
-          <td>{{ $event->image_path }}</td>
+          <td>
+            @if (!empty($event->image_path))
+              @php
+                $rawImage = trim($event->image_path);
+                if (preg_match('/^(https?:)?\/\//i', $rawImage)) {
+                  $imageUrl = $rawImage;
+                } elseif (str_starts_with($rawImage, '/')) {
+                  $imageUrl = asset(ltrim($rawImage, '/'));
+                } elseif (str_starts_with($rawImage, 'storage/')) {
+                  $imageUrl = asset($rawImage);
+                } else {
+                  $imageUrl = asset('storage/' . ltrim($rawImage, '/'));
+                }
+              @endphp
+              <img
+                src="{{ $imageUrl }}"
+                alt="{{ $event->title }}"
+                style="width: 90px; height: 90px; object-fit: cover; border-radius: 8px;"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"
+              >
+              <span style="display:none;" class="text-muted small">Image unavailable</span>
+            @else
+              <span class="text-muted small">No image</span>
+            @endif
+          </td>
           <td class="text-nowrap">
             @if (auth()->user() && auth()->user()->role === 'admin')
               <a class="btn btn-sm btn-outline-primary" href="{{ route('events.edit', $event) }}">Edit</a>

@@ -134,6 +134,12 @@ button:hover {
         <span class="sk">SK</span> <span class="connect">CONNECT</span>
     </div>
 
+    @if (session('status'))
+        <div class="security-badge">
+            {{ session('status') }}
+        </div>
+    @endif
+
     <form method="POST" action="{{ route('login.submit') }}" novalidate>
         @csrf
         

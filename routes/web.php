@@ -16,13 +16,11 @@ use App\Http\Controllers\BudgetController;
 */
 Route::get('/', function () { return view('home'); })->name('login');
 Route::get('/signup', function () { return view('signup'); })->name('register');
-Route::get('/forgot-password', function () { return view('forgot'); })->name('forgot');
+Route::get('/forgot-password', [AuthController::class, 'showForgot'])->name('forgot');
 
 Route::post('/signup', [SignupController::class, 'store'])->name('register.store');
 Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
-Route::post('/forgot-password', function () {
-    return redirect()->route('forgot')->withErrors(['email' => 'Password reset not configured.']);
-})->name('forgot.submit');
+Route::post('/forgot-password', [AuthController::class, 'sendForgotOtp'])->name('forgot.submit');
 
 /*
 |--------------------------------------------------------------------------
@@ -59,15 +57,12 @@ Route::middleware(['auth', 'no-cache'])->group(function () {
 | OTP / Password Reset Placeholders
 |--------------------------------------------------------------------------
 */
-Route::get('/verify-otp', function () { return view('verify_otp'); })->name('verify.otp');
-Route::post('/verify-otp', function () {
-    return redirect()->route('verify.otp')->withErrors(['otp' => 'OTP verification not configured.']);
-})->name('verify.otp.submit');
+Route::get('/verify-otp', [AuthController::class, 'showForgotOtp'])->name('verify.otp');
+Route::post('/verify-otp', [AuthController::class, 'verifyForgotOtp'])->name('verify.otp.submit');
+Route::post('/verify-otp/resend', [AuthController::class, 'resendForgotOtp'])->name('verify.otp.resend');
 
-Route::get('/reset-password', function () { return view('reset_password'); })->name('reset.password');
-Route::post('/reset-password', function () {
-    return redirect()->route('reset.password')->withErrors(['password' => 'Password reset not configured.']);
-})->name('reset.password.submit');
+Route::get('/reset-password', [AuthController::class, 'showResetPassword'])->name('reset.password');
+Route::post('/reset-password', [AuthController::class, 'resetForgotPassword'])->name('reset.password.submit');
 
 Route::get('/verify-login-otp', [AuthController::class, 'showLoginOtp'])->name('verify.login.otp');
 Route::post('/verify-login-otp', [AuthController::class, 'verifyLoginOtp'])->name('verify.login.otp.submit');

@@ -10,6 +10,10 @@
 <div class="container mt-5">
   <h2 class="mb-3">Reset Password</h2>
 
+  @if (session('status'))
+    <div class="alert alert-success">{{ session('status') }}</div>
+  @endif
+
   @if ($errors->any())
     <div class="alert alert-danger">{{ $errors->first() }}</div>
   @endif
@@ -24,7 +28,8 @@
       <label class="form-label">Confirm Password</label>
       <input type="password" name="password_confirmation" class="form-control" required>
     </div>
-    <button class="btn btn-primary">Reset</button>
+    <button class="btn btn-primary">Change Password</button>
+    <a class="btn btn-secondary" href="{{ route('login') }}">Back to Login</a>
   </form>
 </div>
 </body>
