@@ -6,8 +6,14 @@ export default defineConfig({
     plugins: [
         laravel({
             input: [
+                'resources/css/about.css',
                 'resources/css/app.css',
+                'resources/css/budget.css',
+                'resources/css/contact.css',
                 'resources/css/dashboard.css',
+                'resources/css/events.css',
+                'resources/css/home.css',
+                'resources/css/members.css',
                 'resources/js/app.js',
             ],
             refresh: true,
