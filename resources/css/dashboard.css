@@ -1,231 +1,118 @@
-/* Body / Background */
+:root {
+  --bg-start: #f5f7fb;
+  --bg-end: #e9eef8;
+  --surface: #ffffff;
+  --text: #1f2a37;
+  --muted: #526173;
+  --primary: #0f5fa8;
+  --accent: #f06a3a;
+  --line: #d7deea;
+  --shadow: 0 16px 40px rgba(16, 30, 54, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
 body {
-  font-family: 'Poppins', system-ui, Arial, sans-serif;
   margin: 0;
-  scroll-behavior: smooth;
-  /* SK colors gradient: red/orange (#e63b2e) to blue (#0056a6) */
-  background: linear-gradient(135deg, #e63b2e 0%, #ffd166 50%, #0056a6 100%);
-  color: #fff; /* default text color for contrast */
-}
-
-
-/* Header */
-header {
-  background: linear-gradient(45deg, #e63b2e, #0056a6);
-  color: white;
-  padding: 25px 30px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-}
-
-.header-left img {
-  width: 65px;
-  height: 65px;
-  border-radius: 50%;
-  background: white;
-  padding: 5px;
-}
-
-.logo-text {
-  font-size: 1.8rem;
-  font-weight: bold;
-  line-height: 1.2;
-}
-
-.logo-text .sk { color: #fff; }
-.logo-text .connect { color: #ffd166; }
-
-header h1 {
-  margin: 5px 0 0;
-  font-size: 1.3rem;
-  font-weight: 500;
-}
-
-.logout-btn {
-  background: #fff;
-  color: #e63b2e;
-  border: none;
-  padding: 10px 18px;
-  border-radius: 8px;
-  font-weight: bold;
-  text-decoration: none;
-  transition: 0.3s;
-}
-
-.logout-btn:hover {
-  background: #0056a6;
-  color: #fff;
-}
-
-/* Navigation */
-nav {
-  background: #fff;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-  position: sticky;
-  top: 0;
-  z-index: 10;
-}
-
-nav ul {
-  display: flex;
-  flex-wrap: wrap;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  justify-content: center;
-}
-
-nav li {
-  margin: 0;
-}
-
-nav a {
-  display: block;
-  padding: 16px 22px;
-  text-decoration: none;
-  color: #333;
-  font-weight: 700; /* bold */
-  font-size: 1.3rem; /* increased font size */
-  transition: 0.3s;
-}
-
-nav a:hover, nav a.active {
-  background: #e63b2e;
-  color: #fff;
-}
-
-
-/* Sections */
-section {
-  padding: 60px 40px;
-  max-width: 1000px;
-  margin: 40px auto;
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-}
-
-h2 {
-  color: #0056a6;
-  border-left: 5px solid #e63b2e;
-  padding-left: 10px;
-  margin-bottom: 20px;
-}
-
-/* Footer */
-footer {
-  text-align: center;
-  padding: 20px;
-  margin-top: 40px;
-  background: #f1f3f6;
-  color: #666;
-}
-/* Make footer stick to bottom */
-body.dashboard-body {
-  display: flex;
-  flex-direction: column;
   min-height: 100vh;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 10% 5%, rgba(240, 106, 58, 0.2), transparent 28%),
+    radial-gradient(circle at 90% 12%, rgba(15, 95, 168, 0.24), transparent 32%),
+    linear-gradient(145deg, var(--bg-start), var(--bg-end));
+}
+
+.dashboard-shell {
+  max-width: 1100px;
+  margin: 48px auto;
+  padding: 0 18px;
+}
+
+.dashboard-header {
+  background: linear-gradient(120deg, #0f5fa8, #2f80c5);
+  color: #fff;
+  border-radius: 18px;
+  padding: 28px;
+  box-shadow: var(--shadow);
+}
+
+.dashboard-header h2 {
   margin: 0;
+  font-size: 2rem;
+  letter-spacing: 0.3px;
 }
 
-
-/* Centered SK Front Page Image */
-.center-image {
-  display: flex;
-  justify-content: center; /* horizontally center */
-  margin: 50px 0;          /* spacing from header and nav */
+.welcome-chip {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.34);
 }
 
-.center-image img {
-  width: 900px;        /* fixed width */
-  height: 500px;       /* fixed height */
-  max-width: 90%;      /* responsive for smaller screens */
-  max-height: 60vh;    /* prevents overflow on short screens */
-  object-fit: cover;   /* ensures image covers area without distortion */
-  border-radius: 12px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
-  animation: float 4s ease-in-out infinite;
-  transition: transform 0.3s ease;
+.dashboard-header .btn-outline-danger {
+  border-color: rgba(255, 255, 255, 0.6);
+  color: #fff;
+  font-weight: 600;
+  background: transparent;
 }
 
-/* Floating animation */
-@keyframes float {
-  0% { transform: translateY(0px); }
-  50% { transform: translateY(-15px); }
-  100% { transform: translateY(0px); }
+.dashboard-header .btn-outline-danger:hover {
+  background: #fff;
+  border-color: #fff;
+  color: #c1302f;
 }
 
-/* Hover effect */
-.center-image img:hover {
-  transform: scale(1.05);
-  box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+.dashboard-card {
+  margin-top: 24px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
 }
 
-/* Body flex layout for sticky footer */
-body.dashboard-body {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  margin: 0;
+.dashboard-list .list-group-item {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 18px 22px;
+  color: var(--text);
+  font-weight: 600;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
 }
 
-/* Main content expands to push footer */
-.dashboard-main {
-  flex: 1;
+.dashboard-list .list-group-item:last-child {
+  border-bottom: 0;
 }
 
-/* Centered SK Front Page Image */
-.center-image {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex: 1;
+.dashboard-list .list-group-item:hover {
+  background: #f0f6ff;
+  color: var(--primary);
+  transform: translateX(4px);
 }
 
-.center-image img {
-  width: 900px;
-  height: 500px;
-  max-width: 90%;
-  max-height: 60vh;
-  object-fit: cover;
-  border-radius: 12px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
-  animation: float 6s ease-in-out infinite;
+.dashboard-list .list-group-item::before {
+  content: ">";
+  margin-right: 10px;
+  color: var(--accent);
+  font-weight: 800;
 }
 
-/* Footer styling */
-footer {
-  text-align: center;
-  padding: 20px;
-  background: #f1f3f6;
-  color: #666;
-}
+@media (max-width: 768px) {
+  .dashboard-shell {
+    margin-top: 22px;
+  }
 
+  .dashboard-header {
+    padding: 20px;
+  }
 
-/* Welcome text below the hero image */
-.welcome-text {
-  text-align: center;
-  margin: 40px 20px 60px; /* spacing from image and footer */
-}
-
-.welcome-text h2 {
-  font-size: 3rem; /* large title */
-  color: #e63b2e; /* SK logo red */
-  font-weight: 700;
-  margin-bottom: 15px;
-  text-shadow: 1px 1px 5px rgba(0,0,0,0.2); /* subtle depth */
-}
-
-.welcome-text p {
-  font-size: 1.5rem;
-  color: #0056a6; /* SK logo blue */
-  font-weight: 500;
+  .dashboard-header h2 {
+    font-size: 1.55rem;
+  }
 }

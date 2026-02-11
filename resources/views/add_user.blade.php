@@ -5,10 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Add User - SK CONNECT</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  @vite('resources/css/admin.css')
 </head>
-<body>
-<div class="container mt-5">
-  <h2 class="mb-3">Manage Users</h2>
+<body class="admin-body">
+<div class="container admin-page">
+  <div class="toolbar">
+    <h2>Manage Users</h2>
+    <a class="btn btn-secondary" href="{{ route('dashboard') }}">Back to Dashboard</a>
+  </div>
 
   @if (session('status'))
     <div class="alert alert-success">{{ session('status') }}</div>
@@ -22,30 +26,32 @@
 
   <button class="btn btn-primary my-3" data-bs-toggle="modal" data-bs-target="#addUserModal">Add New User</button>
 
-  <table class="table table-striped">
-    <thead>
-      <tr>
-        <th>Full Name</th>
-        <th>Username</th>
-        <th>Email</th>
-        <th>Date Created</th>
-      </tr>
-    </thead>
-    <tbody>
-      @forelse ($users as $user)
+  <div class="table-wrap">
+    <table class="table table-hover">
+      <thead>
         <tr>
-          <td>{{ $user->fullname }}</td>
-          <td>{{ $user->username }}</td>
-          <td>{{ $user->email }}</td>
-          <td>{{ optional($user->created_at)->format('Y-m-d H:i') }}</td>
+          <th>Full Name</th>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Date Created</th>
         </tr>
-      @empty
-        <tr>
-          <td colspan="4" class="text-center text-muted">No users yet.</td>
-        </tr>
-      @endforelse
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        @forelse ($users as $user)
+          <tr>
+            <td><strong>{{ $user->fullname }}</strong></td>
+            <td>{{ $user->username }}</td>
+            <td>{{ $user->email }}</td>
+            <td><span class="badge-soft">{{ optional($user->created_at)->format('Y-m-d H:i') }}</span></td>
+          </tr>
+        @empty
+          <tr>
+            <td colspan="4" class="text-center text-muted">No users yet.</td>
+          </tr>
+        @endforelse
+      </tbody>
+    </table>
+  </div>
 </div>
 
 <div class="modal fade" id="addUserModal" tabindex="-1" aria-labelledby="addUserModalLabel" aria-hidden="true">
