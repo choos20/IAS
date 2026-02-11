@@ -4,12 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 
 class AuthController extends Controller
 {
+    private const OTP_MAX_ATTEMPTS = 3;
+    private const OTP_LOCK_MINUTES = 15;
+
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -25,6 +29,14 @@ class AuthController extends Controller
             ->first();
 
         if ($user && Hash::check($credentials['password'], $user->password)) {
+            $lockUntil = (int) Cache::get($this->otpLockKey($user->id), 0);
+            if ($lockUntil > time()) {
+                $minutesLeft = (int) ceil(($lockUntil - time()) / 60);
+                return back()
+                    ->withErrors(['user' => "Too many failed OTP attempts. Try again in {$minutesLeft} minute(s)."])
+                    ->onlyInput('user');
+            }
+
             $otp = (string) random_int(100000, 999999);
             $expiresAt = now()->addMinutes(3)->timestamp;
             $request->session()->put([
@@ -63,14 +75,38 @@ class AuthController extends Controller
         $otp = $request->session()->get('login_otp_code');
         $expiresAt = (int) $request->session()->get('login_otp_expires_at', 0);
 
+        if ($userId) {
+            $lockUntil = (int) Cache::get($this->otpLockKey($userId), 0);
+            if ($lockUntil > time()) {
+                $minutesLeft = (int) ceil(($lockUntil - time()) / 60);
+                return back()->withErrors(['otp' => "Too many failed attempts. Try again in {$minutesLeft} minute(s)."]);
+            }
+        }
+
         if (!$userId || !$otp || time() > $expiresAt) {
             $request->session()->forget(['login_otp_user_id', 'login_otp_code', 'login_otp_expires_at']);
             return redirect()->route('login')->withErrors(['user' => 'OTP expired. Please login again.']);
         }
 
         if ($request->input('otp') !== $otp) {
-            return back()->withErrors(['otp' => 'Invalid OTP.']);
+            $attempts = (int) Cache::get($this->otpAttemptKey($userId), 0) + 1;
+            Cache::put($this->otpAttemptKey($userId), $attempts, now()->addMinutes(self::OTP_LOCK_MINUTES));
+
+            if ($attempts >= self::OTP_MAX_ATTEMPTS) {
+                $lockUntil = now()->addMinutes(self::OTP_LOCK_MINUTES)->timestamp;
+                Cache::put($this->otpLockKey($userId), $lockUntil, now()->addMinutes(self::OTP_LOCK_MINUTES));
+                $request->session()->forget(['login_otp_user_id', 'login_otp_code', 'login_otp_expires_at']);
+                Cache::forget($this->otpAttemptKey($userId));
+                return redirect()->route('login')
+                    ->withErrors(['user' => 'Too many failed OTP attempts. Account is temporarily locked for 15 minutes.']);
+            }
+
+            $left = self::OTP_MAX_ATTEMPTS - $attempts;
+            return back()->withErrors(['otp' => "Invalid OTP. {$left} attempt(s) remaining."]);
         }
+
+        Cache::forget($this->otpAttemptKey($userId));
+        Cache::forget($this->otpLockKey($userId));
 
         $user = User::find($userId);
         if (!$user) {
@@ -81,6 +117,16 @@ class AuthController extends Controller
         $request->session()->forget(['login_otp_user_id', 'login_otp_code', 'login_otp_expires_at']);
         Auth::login($user, true);
         return redirect('/dashboard');
+    }
+
+    private function otpAttemptKey(int $userId): string
+    {
+        return "login_otp_attempts:{$userId}";
+    }
+
+    private function otpLockKey(int $userId): string
+    {
+        return "login_otp_lock_until:{$userId}";
     }
 
     public function logout(Request $request)

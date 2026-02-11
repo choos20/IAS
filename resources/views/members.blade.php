@@ -39,7 +39,7 @@
               <input type="text" name="position" class="form-control" placeholder="Position" value="{{ old('position') }}">
             </div>
             <div class="col-md-6">
-              <input type="text" name="photo" class="form-control" placeholder="Photo URL (optional)" value="{{ old('photo') }}">
+              <input type="text" name="photo" class="form-control" placeholder="Photo URL or path (e.g. /images/member.jpg)" value="{{ old('photo') }}">
             </div>
           </div>
           <button class="btn btn-primary mt-3">Save</button>
@@ -62,7 +62,23 @@
         <tr>
           <td>{{ trim($member->first_name . ' ' . $member->last_name) }}</td>
           <td>{{ $member->position }}</td>
-          <td>{{ $member->photo }}</td>
+          <td>
+            @if (!empty($member->photo))
+              @php
+                $rawPhoto = trim($member->photo);
+                $photoUrl = preg_match('/^(https?:)?\/\//i', $rawPhoto) ? $rawPhoto : asset(ltrim($rawPhoto, '/'));
+              @endphp
+              <img
+                src="{{ $photoUrl }}"
+                alt="{{ trim($member->first_name . ' ' . $member->last_name) }}"
+                class="member-photo"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"
+              >
+              <span style="display:none;" class="text-muted small">{{ $member->photo }}</span>
+            @else
+              <span class="text-muted small">No photo</span>
+            @endif
+          </td>
           <td class="text-nowrap">
             @if (auth()->user() && auth()->user()->role === 'admin')
               <a class="btn btn-sm btn-outline-primary" href="{{ route('members.edit', $member) }}">Edit</a>

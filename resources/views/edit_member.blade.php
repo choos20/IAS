@@ -33,6 +33,7 @@
     <div class="mb-3">
       <label class="form-label">Photo URL</label>
       <input type="text" name="photo" class="form-control" value="{{ old('photo', $member->photo) }}">
+      <small class="text-muted">Use a full URL or a public path like <code>/images/member.jpg</code>.</small>
     </div>
     <button class="btn btn-primary">Update</button>
     <a class="btn btn-secondary" href="{{ route('members.index') }}">Cancel</a>
