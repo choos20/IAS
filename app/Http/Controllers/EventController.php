@@ -22,9 +22,11 @@ class EventController extends Controller
     {
         $data = $request->validate([
             'title' => 'required|string|max:255',
-            'event_date' => 'required|date',
+            'event_date' => 'required|date|after_or_equal:today',
             'description' => 'required|string',
             'image_path' => 'nullable|string|max:255',
+        ], [
+            'event_date.after_or_equal' => 'Event date must be today or a future date.',
         ]);
 
         Event::create($data);
@@ -40,9 +42,11 @@ class EventController extends Controller
     {
         $data = $request->validate([
             'title' => 'required|string|max:255',
-            'event_date' => 'required|date',
+            'event_date' => 'required|date|after_or_equal:today',
             'description' => 'required|string',
             'image_path' => 'nullable|string|max:255',
+        ], [
+            'event_date.after_or_equal' => 'Event date must be today or a future date.',
         ]);
 
         $event->update($data);

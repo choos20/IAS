@@ -26,7 +26,7 @@
     <div class="card mb-4">
       <div class="card-header">Add Member</div>
       <div class="card-body">
-        <form method="POST" action="{{ route('members.store') }}">
+        <form method="POST" action="{{ route('members.store') }}" class="member-form">
           @csrf
           <div class="row g-3">
             <div class="col-md-6">
@@ -48,55 +48,59 @@
     </div>
   @endif
 
-  <table class="table table-striped">
-    <thead>
-      <tr>
-        <th>Name</th>
-        <th>Position</th>
-        <th>Photo</th>
-        <th></th>
-      </tr>
-    </thead>
-    <tbody>
-      @forelse ($members as $member)
+  <div class="table-responsive member-table-wrap">
+    <table class="table table-striped member-table mb-0 align-middle">
+      <thead>
         <tr>
-          <td>{{ trim($member->first_name . ' ' . $member->last_name) }}</td>
-          <td>{{ $member->position }}</td>
-          <td>
-            @if (!empty($member->photo))
-              @php
-                $rawPhoto = trim($member->photo);
-                $photoUrl = preg_match('/^(https?:)?\/\//i', $rawPhoto) ? $rawPhoto : asset(ltrim($rawPhoto, '/'));
-              @endphp
-              <img
-                src="{{ $photoUrl }}"
-                alt="{{ trim($member->first_name . ' ' . $member->last_name) }}"
-                class="member-photo"
-                onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"
-              >
-              <span style="display:none;" class="text-muted small">{{ $member->photo }}</span>
-            @else
-              <span class="text-muted small">No photo</span>
-            @endif
-          </td>
-          <td class="text-nowrap">
-            @if (auth()->user() && auth()->user()->role === 'admin')
-              <a class="btn btn-sm btn-outline-primary" href="{{ route('members.edit', $member) }}">Edit</a>
-              <form method="POST" action="{{ route('members.destroy', $member) }}" class="d-inline">
-                @csrf
-                @method('DELETE')
-                <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this member?')">Delete</button>
-              </form>
-            @endif
-          </td>
+          <th>Name</th>
+          <th>Position</th>
+          <th>Photo</th>
+          <th class="text-end">Actions</th>
         </tr>
-      @empty
-        <tr>
-          <td colspan="4" class="text-center text-muted">No members yet.</td>
-        </tr>
-      @endforelse
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        @forelse ($members as $member)
+          <tr>
+            <td>{{ trim($member->first_name . ' ' . $member->last_name) }}</td>
+            <td>{{ $member->position }}</td>
+            <td>
+              @if (!empty($member->photo))
+                @php
+                  $rawPhoto = trim($member->photo);
+                  $photoUrl = preg_match('/^(https?:)?\/\//i', $rawPhoto) ? $rawPhoto : asset(ltrim($rawPhoto, '/'));
+                @endphp
+                <img
+                  src="{{ $photoUrl }}"
+                  alt="{{ trim($member->first_name . ' ' . $member->last_name) }}"
+                  class="member-photo"
+                  onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"
+                >
+                <span style="display:none;" class="text-muted small">{{ $member->photo }}</span>
+              @else
+                <span class="text-muted small">No photo</span>
+              @endif
+            </td>
+            <td class="text-end">
+              @if (auth()->user() && auth()->user()->role === 'admin')
+                <div class="member-actions">
+                  <a class="btn btn-sm btn-outline-primary" href="{{ route('members.edit', $member) }}">Edit</a>
+                  <form method="POST" action="{{ route('members.destroy', $member) }}" class="d-inline">
+                    @csrf
+                    @method('DELETE')
+                    <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this member?')">Delete</button>
+                  </form>
+                </div>
+              @endif
+            </td>
+          </tr>
+        @empty
+          <tr>
+            <td colspan="4" class="text-center text-muted">No members yet.</td>
+          </tr>
+        @endforelse
+      </tbody>
+    </table>
+  </div>
 </div>
 </body>
 </html>

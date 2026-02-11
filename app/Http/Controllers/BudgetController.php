@@ -24,9 +24,11 @@ class BudgetController extends Controller
             'type' => 'required|in:Income,Expense',
             'category' => 'nullable|string|max:255',
             'amount' => 'required|numeric',
-            'date' => 'required|date',
+            'date' => 'required|date|after_or_equal:today',
             'description' => 'nullable|string',
             'receipt_path' => 'nullable|string|max:255',
+        ], [
+            'date.after_or_equal' => 'Budget date must be today or a future date.',
         ]);
 
         Budget::create($data);
@@ -44,9 +46,11 @@ class BudgetController extends Controller
             'type' => 'required|in:Income,Expense',
             'category' => 'nullable|string|max:255',
             'amount' => 'required|numeric',
-            'date' => 'required|date',
+            'date' => 'required|date|after_or_equal:today',
             'description' => 'nullable|string',
             'receipt_path' => 'nullable|string|max:255',
+        ], [
+            'date.after_or_equal' => 'Budget date must be today or a future date.',
         ]);
 
         $budget->update($data);

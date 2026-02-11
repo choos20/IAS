@@ -125,7 +125,7 @@ input[type="text"]:focus {
   outline: 2px solid #ffd166;
 }
 
-button {
+.member-form button {
   width: 100%;
   background: linear-gradient(45deg, #e63b2e, #0056a6);
   color: #fff;
@@ -139,7 +139,7 @@ button {
   transition: 0.3s;
 }
 
-button:hover {
+.member-form button:hover {
   background: linear-gradient(45deg, #0056a6, #e63b2e);
   transform: scale(1.05);
 }
@@ -169,11 +169,22 @@ table {
   overflow: hidden;
 }
 
+.member-table-wrap {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+.member-table {
+  margin-bottom: 0;
+}
+
 th, td {
   padding: 14px;
-  text-align: center;
+  text-align: left;
   color: #fff;
   border-bottom: 1px solid rgba(255,255,255,0.2);
+  vertical-align: middle;
 }
 
 th {
@@ -187,6 +198,14 @@ td img.member-photo {
   border-radius: 50%;
   object-fit: cover;
   border: 2px solid #fff;
+}
+
+.member-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 145px;
 }
 
 .actions a {

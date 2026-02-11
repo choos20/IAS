@@ -8,6 +8,7 @@
   @vite('resources/css/events.css')
 </head>
 <body>
+@php($today = now()->toDateString())
 <div class="container mt-5">
   <div class="d-flex justify-content-between align-items-center mb-3">
     <h2>Events</h2>
@@ -33,7 +34,7 @@
               <input type="text" name="title" class="form-control" placeholder="Title" required value="{{ old('title') }}">
             </div>
             <div class="col-md-6">
-              <input type="date" name="event_date" class="form-control" required value="{{ old('event_date') }}">
+              <input type="date" name="event_date" class="form-control" min="{{ $today }}" required value="{{ old('event_date') }}">
             </div>
             <div class="col-12">
               <textarea name="description" class="form-control" rows="3" placeholder="Description" required>{{ old('description') }}</textarea>

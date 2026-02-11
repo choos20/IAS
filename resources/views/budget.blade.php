@@ -8,6 +8,7 @@
   @vite('resources/css/budget.css')
 </head>
 <body>
+@php($today = now()->toDateString())
 <div class="container mt-5">
   <div class="d-flex justify-content-between align-items-center mb-3">
     <h2>Budget</h2>
@@ -43,7 +44,7 @@
               <input type="number" step="0.01" name="amount" class="form-control" placeholder="Amount" required value="{{ old('amount') }}">
             </div>
             <div class="col-md-4">
-              <input type="date" name="date" class="form-control" required value="{{ old('date') }}">
+              <input type="date" name="date" class="form-control" min="{{ $today }}" required value="{{ old('date') }}">
             </div>
             <div class="col-12">
               <textarea name="description" class="form-control" rows="2" placeholder="Description">{{ old('description') }}</textarea>
