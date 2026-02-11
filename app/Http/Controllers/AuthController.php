@@ -289,6 +289,11 @@ class AuthController extends Controller
                 ->subject('Your SK CONNECT Password Reset OTP');
         });
     }
+//nag prevent para dili maka back sa feature
+// 1. Tells Laravel "this user is gone"
+// 2. Destroys the session ID and data
+// 3. Resets the security token
+// 4. Sends them to the home page
 
     public function logout(Request $request)
     {
@@ -298,3 +303,4 @@ class AuthController extends Controller
         return redirect('/');
     }
 }
+                   
