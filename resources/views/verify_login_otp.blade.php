@@ -16,6 +16,9 @@
   @if (session('login_otp_expires_at'))
     <div class="alert alert-secondary" id="otp-timer" data-expires="{{ session('login_otp_expires_at') }}">
       OTP expires in 03:00
+
+  {{-- 3 minutes default, but can be changed in the controller --}}
+  
     </div>
   @endif
 
